@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import subprocess
 from pathlib import Path
 
@@ -116,12 +117,19 @@ def ensure_running(port: int | None = None, config_path: str | None = None) -> s
     if not _listening(port):
         if not (port == service_port and config_path is None
                 and platform().service_installed() and platform().service_start()):
-            cmd = [sys.executable, "-m", "fcwm"] + (["-c", config_path] if config_path else []) + \
-                  ["web", "--port", str(port)]
+            env = None
+            if getattr(sys, "frozen", False):
+                # PyInstaller build (fcwm.exe): sys.executable is fcwm itself; the child must unpack
+                # for itself, not reuse this process's folder, which is removed when it exits
+                me, env = [sys.executable], {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+            else:
+                me = [sys.executable, "-m", "fcwm"]
+            cmd = me + (["-c", config_path] if config_path else []) + ["web", "--port", str(port)]
             log_dir = Path.home() / ".cache" / "fcwm"
             log_dir.mkdir(parents=True, exist_ok=True)
             with open(log_dir / "web.log", "ab") as out:
-                subprocess.Popen(cmd, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True)
+                subprocess.Popen(cmd, stdout=out, stderr=out, stdin=subprocess.DEVNULL, env=env,
+                                 start_new_session=True)
         for _ in range(40):
             if _listening(port):
                 break
