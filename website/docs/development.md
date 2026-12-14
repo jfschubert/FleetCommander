@@ -10,17 +10,21 @@ title: Architecture & development
 ```text
 fcwm/
   geometry.py      Rect, Insets, GridSpec, grid calculation (pure math, tested)
-  monitors.py      monitor detection via kscreen-doctor (fallback xrandr)
+  monitors.py      Monitor (as the layout sees it), primary monitor
   config.py        load + validate YAML/JSON, edit/write back profiles
   layout.py        filter EVE windows, profile -> concrete placements, stacks
-  backends/
-    kwin.py        Wayland + X11: KWin JS script via D-Bus, reply via the journal
-    x11.py         wmctrl / xdotool (X11 only)
+  backends/base.py Window, Placement, Backend interface (list/move/stack/activate, listener)
+  platforms/       everything that talks to the operating system – one Platform per system
+    base.py        Platform interface: backend, monitors, overlays, title bars, service, cleanup
+    linux/         KDE Plasma (Wayland + X11):
+      kwin.py        KWin backend: JS script via D-Bus, reply via the journal
+      x11.py         wmctrl / xdotool (X11 only)
+      monitors.py    monitor detection via kscreen-doctor (fallback xrandr)
+      titlebar.py    title bars via KWin window rules
+      separators.py  separator lines between clients (KWin QML overlay)
+      previews.py    preview slots with live images (KWin QML, WindowThumbnail)
   app.py           shared logic for CLI and web (apply, preview, state)
   autoplace.py     listener thread, debounce/batch placement, hotkeys, locking, events (SSE)
-  titlebar.py      title bars via KWin window rules
-  separators.py    separator lines between clients (KWin QML overlay)
-  previews.py      preview slots with live images (KWin QML, WindowThumbnail)
   i18n.py          message lookup (strings in fcwm/locales/)
   locales/         translations: web/<lang>.json, server/<lang>.json
   cli.py, web.py   front ends

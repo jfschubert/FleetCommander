@@ -18,8 +18,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .backends.kwin import SCRIPT_LOCK, start_loaded_scripts
-from .geometry import Rect
+from ...geometry import Rect
+from .kwin import SCRIPT_LOCK, start_loaded_scripts
 
 log = logging.getLogger("fcwm")
 PLUGIN = "fcwm_separators"
@@ -173,7 +173,7 @@ class SeparatorOverlay:
             out = _busctl("/Scripting", "org.kde.kwin.Scripting", "loadDeclarativeScript", "ss", str(path), PLUGIN)
             sid = out.split()[-1] if out else ""
             if sid.lstrip("-").isdigit() and int(sid) >= 0:
-                start_loaded_scripts()   # don't start by script ID – see backends/kwin.py
+                start_loaded_scripts()   # don't start by script ID – see kwin.py
             else:
                 log.warning("separators: KWin did not load the overlay (%s)", out)
         return len(lines)

@@ -12,8 +12,8 @@ from __future__ import annotations
 import shutil
 import subprocess
 
-from ..geometry import Rect
-from .base import Backend, Placement, Window
+from ...backends.base import Backend, Placement, Window
+from ...geometry import Rect
 
 
 def _run(*cmd: str) -> str:

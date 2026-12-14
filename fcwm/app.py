@@ -6,11 +6,12 @@ import threading
 import time
 
 from . import config as config_mod
-from .backends import Backend, Window, get_backend
+from . import platforms
+from .backends import Backend, Window
 from .config import Config, Profile
 from .i18n import ConfigError
 from .layout import Plan, char_of, eve_windows, make_plan
-from .monitors import Monitor, detect_monitors, mark_primary
+from .monitors import Monitor, mark_primary
 
 log = logging.getLogger("fcwm")
 
@@ -18,7 +19,8 @@ log = logging.getLogger("fcwm")
 class App:
     def __init__(self, config_path: str | None = None, backend: str | None = None):
         self.cfg: Config = config_mod.load(config_path)
-        self.backend: Backend = get_backend(backend or self.cfg.backend)
+        self.platform = platforms.current()
+        self.backend: Backend = self.platform.get_backend(backend or self.cfg.backend)
         self._snap = None
         self._snap_time = 0.0
         self.lock = threading.RLock()  # serialize backend calls from web threads and listener
@@ -34,14 +36,14 @@ class App:
         self.reload()
 
     def snapshot(self, max_age: float = 0.0) -> tuple[list[Window], list[Monitor]]:
-        """Windows + monitors. KWin additionally provides the work area without panels;
-        otherwise the monitors come from kscreen-doctor/xrandr.
+        """Windows + monitors. The backend may provide them with the work area (KWin: without
+        panels); otherwise the platform detects them.
 
         max_age > 0 allows a cached state (live preview in the editor)."""
         if self._snap and time.monotonic() - self._snap_time <= max_age:
             return self._snap
         windows, mons = self.backend.snapshot()
-        self._snap = (windows, mark_primary(mons or detect_monitors()))
+        self._snap = (windows, mark_primary(mons or self.platform.detect_monitors()))
         self._snap_time = time.monotonic()
         return self._snap
 

@@ -38,10 +38,18 @@ def _print_plan(plan, dry_run: bool) -> None:
         print(f"  {t('focus')}: {plan.focus.caption}")
 
 
+def _backend_names() -> list[str]:
+    from . import platforms
+    try:
+        return list(platforms.current().backend_names)
+    except FcwmError:          # unsupported system: the error follows when a command needs it
+        return ["auto"]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fcwm", description="EVE Online window manager for KDE Plasma")
     ap.add_argument("-c", "--config", help="path to config.yaml/.json")
-    ap.add_argument("-b", "--backend", choices=["auto", "kwin", "x11"], help="force backend")
+    ap.add_argument("-b", "--backend", choices=_backend_names(), help="force backend")
     ap.add_argument("-l", "--lang", help=f"language: {', '.join(i18n.LANGUAGES)} "
                                           "(default: settings.language or $LANG)")
     ap.add_argument("-v", "--verbose", action="store_true")

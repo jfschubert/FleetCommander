@@ -34,6 +34,7 @@
   "kwin_no_reply": "Keine Antwort vom KWin-Skript (journalctl). Läuft KWin mit Journal-Logging?",
   "windows_gone": "{n} Fenster nicht mehr vorhanden",
   "no_backend": "Kein passendes Backend gefunden (angefragt: {name})",
+  "unsupported_platform": "Dieses Betriebssystem wird noch nicht unterstützt ({name})",
   "wayland_no_kwin": "Wayland ohne erreichbares KWin – X11-Tools können hier keine Fenster verschieben",
   "no_monitors_detected": "Keine Monitore erkannt. {errors}",
   "profile": "Profil",

@@ -22,7 +22,6 @@ from . import i18n
 from .app import App
 from . import config as config_mod
 from . import diagnostics
-from . import titlebar
 from .autoplace import AutoPlacer
 from .i18n import t
 
@@ -83,7 +82,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                                       "separator": app.cfg.separator,
                                       "characters": app.cfg.characters,
                                       "web": app.cfg.web, "web_active": {"host": host, "port": port},
-                                      "titlebar_available": titlebar.available()}
+                                      "titlebar_available": app.platform.titlebar_available()}
                     st["events"] = placer.history
                     st["debug"] = diagnostics.info(app, placer, host, port)
                     self._json(st)
@@ -164,7 +163,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                         return self._json({"ok": True})
                     if self.path == "/api/config":
                         app.save_config(data["text"])
-                        titlebar.sync(app.cfg)
+                        app.platform.titlebar_sync(app.cfg)
                         placer.reload.set()
                         return self._json({"ok": True})
                     if self.path == "/api/settings":
@@ -174,7 +173,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                                                  monitor_labels=data.get("monitor_labels"), web=data.get("web"))
                         app.reload()
                         if "titlebar" in data or "characters" in data:
-                            titlebar.apply_rules(app.cfg)
+                            app.platform.titlebar_apply(app.cfg)
                         placer.reload.set()
                         hide_changed = bool(app.cfg.titlebar.get("hide")) != old_hide
                         width_changed = app.cfg.separator.get("width") != old_sep.get("width")
@@ -193,7 +192,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                     if self.path == "/api/reload":
                         # re-read the configuration (e.g. after manual editing) – nothing is moved
                         app.reload()
-                        titlebar.sync(app.cfg)
+                        app.platform.titlebar_sync(app.cfg)
                         placer.refresh()
                         log.info(t("reloaded", path=app.cfg.path))
                         return self._json({"ok": True, "config": str(app.cfg.path)})
@@ -214,7 +213,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
     srv.daemon_threads = True
     placer.start()
     try:
-        titlebar.sync(app.cfg)   # e.g. after manual editing of the configuration
+        app.platform.titlebar_sync(app.cfg)   # e.g. after manual editing of the configuration
     except Exception as e:  # noqa: BLE001
         log.warning("Titelleisten: %s", e)
     log.info(t("web_url", url=f"http://{host}:{port}/"))

@@ -34,6 +34,7 @@
   "kwin_no_reply": "No reply from the KWin script (journalctl). Is KWin logging to the journal?",
   "windows_gone": "{n} window(s) no longer exist",
   "no_backend": "No suitable backend found (requested: {name})",
+  "unsupported_platform": "This operating system is not supported yet ({name})",
   "wayland_no_kwin": "Wayland without a reachable KWin – X11 tools cannot move windows here",
   "no_monitors_detected": "No monitors detected. {errors}",
   "profile": "Profile",

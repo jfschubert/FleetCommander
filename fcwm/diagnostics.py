@@ -5,24 +5,10 @@ import functools
 import importlib.util
 import os
 import platform
-import re
-import shutil
-import subprocess
 import sys
 
 from . import __version__
-
-
-def _version_of(*cmd: str) -> str:
-    """First version number from `<program> --version`, otherwise ""."""
-    if not shutil.which(cmd[0]):
-        return ""
-    try:
-        out = subprocess.run(cmd, capture_output=True, text=True, timeout=5).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return ""
-    m = re.search(r"\d+(?:\.\d+)+", out)
-    return m.group(0) if m else ""
+from . import platforms
 
 
 def _has_module(name: str) -> bool:
@@ -35,15 +21,11 @@ def _has_module(name: str) -> bool:
 @functools.cache
 def static_info() -> dict:
     """Does not change at runtime – determine only once."""
-    session = os.environ.get("XDG_SESSION_TYPE", "")
     return {
         "fcwm": __version__,
         "python": platform.python_version(),
         "kernel": platform.release(),
-        "session": session or ("wayland" if os.environ.get("WAYLAND_DISPLAY") else "x11" if os.environ.get("DISPLAY") else ""),
-        "desktop": os.environ.get("XDG_CURRENT_DESKTOP", ""),
-        "kwin": _version_of("kwin_wayland", "--version") or _version_of("kwin_x11", "--version"),
-        "plasma": _version_of("plasmashell", "--version"),
+        **platforms.current().diagnostics(),     # session, desktop, window manager versions …
         "pyqt_webengine": _has_module("PyQt6.QtWebEngineWidgets"),
         "ruamel": _has_module("ruamel.yaml"),
         "executable": sys.executable,

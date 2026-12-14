@@ -10,17 +10,21 @@ title: Aufbau & Entwicklung
 ```text
 fcwm/
   geometry.py      Rect, Insets, GridSpec, Rasterberechnung (reine Mathematik, getestet)
-  monitors.py      Monitorerkennung via kscreen-doctor (Fallback xrandr)
+  monitors.py      Monitor (wie das Layout ihn sieht), primärer Monitor
   config.py        YAML/JSON laden + validieren, Profile bearbeiten/zurückschreiben
   layout.py        EVE-Fenster filtern, Profil -> konkrete Platzierungen, Stapel
-  backends/
-    kwin.py        Wayland + X11: KWin-JS-Skript per D-Bus, Antwort über das Journal
-    x11.py         wmctrl / xdotool (nur X11)
+  backends/base.py Window, Placement, Backend-Schnittstelle (auflisten/verschieben/stapeln/aktivieren, Listener)
+  platforms/       alles, was mit dem Betriebssystem spricht – eine Platform pro System
+    base.py        Platform-Schnittstelle: Backend, Monitore, Overlays, Titelleisten, Dienst, Aufräumen
+    linux/         KDE Plasma (Wayland + X11):
+      kwin.py        KWin-Backend: JS-Skript per D-Bus, Antwort über das Journal
+      x11.py         wmctrl / xdotool (nur X11)
+      monitors.py    Monitorerkennung via kscreen-doctor (Fallback xrandr)
+      titlebar.py    Titelleisten über KWin-Fensterregeln
+      separators.py  Trennlinien zwischen Clients (KWin-QML-Overlay)
+      previews.py    Vorschau-Felder mit Live-Bildern (KWin-QML, WindowThumbnail)
   app.py           gemeinsame Logik für CLI und Web (apply, preview, state)
   autoplace.py     Listener-Thread, Debounce/Batch-Platzierung, Kurzbefehle, Fixieren, Ereignisse (SSE)
-  titlebar.py      Titelleisten über KWin-Fensterregeln
-  separators.py    Trennlinien zwischen Clients (KWin-QML-Overlay)
-  previews.py      Vorschau-Felder mit Live-Bildern (KWin-QML, WindowThumbnail)
   i18n.py          Meldungen nachschlagen (Texte in fcwm/locales/)
   locales/         Übersetzungen: web/<lang>.json, server/<lang>.json
   cli.py, web.py   Oberflächen

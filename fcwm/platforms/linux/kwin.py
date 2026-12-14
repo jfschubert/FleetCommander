@@ -22,10 +22,10 @@ import time
 import uuid
 from collections.abc import Callable
 
-from ..geometry import Rect
-from ..monitors import Monitor
-from .base import Backend, Placement, Window
-from ..i18n import FcwmError
+from ...backends.base import Backend, Placement, Window
+from ...geometry import Rect
+from ...i18n import FcwmError
+from ...monitors import Monitor
 
 _JS_HELPERS = r"""
 function _windows() {

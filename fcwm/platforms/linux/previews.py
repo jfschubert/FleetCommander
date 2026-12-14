@@ -14,7 +14,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .backends.kwin import SCRIPT_LOCK, _busctl, start_loaded_scripts
+from .kwin import SCRIPT_LOCK, _busctl, start_loaded_scripts
 
 log = logging.getLogger("fcwm")
 PLUGIN = "fcwm_previews"

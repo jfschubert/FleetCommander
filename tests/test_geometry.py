@@ -304,7 +304,7 @@ class OverflowTest(PlanTest):
 
 class SeparatorTest(unittest.TestCase):
     def test_lines_only_between_touching_windows(self):
-        from fcwm.separators import compute_lines
+        from fcwm.platforms.linux.separators import compute_lines
         gap = 2
         a = Rect(0, 0, 99, 100)          # top left
         b = Rect(101, 0, 99, 100)        # right next to it (gap 2)
@@ -313,7 +313,7 @@ class SeparatorTest(unittest.TestCase):
         lines = compute_lines([a, b, c, d, Rect(0, 0, 99, 100)], gap)   # duplicate (stack) counts once
         self.assertEqual(lines, [[0, 100, 99, 2], [99, 0, 2, 100], [101, 100, 99, 2]])
         self.assertEqual(compute_lines([a, b], 0), [])
-        from fcwm.separators import line_pairs
+        from fcwm.platforms.linux.separators import line_pairs
         self.assertEqual(line_pairs([a, b], gap), [([99, 0, 2, 100], [0, 0, 99, 100], [101, 0, 99, 100])])
 
 

@@ -28,8 +28,6 @@ from pathlib import Path
 from .backends import Window
 from .config import parse_slot, slot_text
 from .geometry import strip_decoration
-from .previews import PreviewOverlay
-from .separators import SeparatorOverlay
 from .i18n import t
 from .layout import make_plan
 
@@ -52,8 +50,7 @@ class AutoPlacer:
         self.lock: bool = bool(st.get("lock", False))
         self.locks: dict[str, list[int]] = {}    # window ID -> locked rectangle
         self.reload = threading.Event()          # load the KWin control script with new values
-        self.overlay = SeparatorOverlay() if "lock" in app.backend.listener_features else None
-        self.previews = PreviewOverlay() if self.overlay else None
+        self.overlay, self.previews = app.platform.overlays(app.backend)   # separator lines, previews
         self.last_plan = None
         self._seen: dict[str, str] = {}          # window id -> char
         self._pending: set[str] = set()

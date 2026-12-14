@@ -6,16 +6,11 @@ import subprocess
 from pathlib import Path
 
 from . import config as config_mod
-from . import titlebar
-from .backends import get_backend
-from .monitors import Monitor, detect_monitors, mark_primary
+from .monitors import Monitor, mark_primary
 from .naming import arrangement
+from .platforms import current as platform
 
 log = logging.getLogger("fcwm")
-
-# all KWin scripts the tool keeps loaded
-PLUGINS = ("fcwm_listener", "fcwm_separators", "fcwm_previews",
-           "evewm_listener", "evewm_separators", "evewm_previews")   # incl. former name
 
 
 def _aliases(monitors: list[Monitor]) -> list[str]:
@@ -25,10 +20,10 @@ def _aliases(monitors: list[Monitor]) -> list[str]:
 
 def _monitors() -> list[Monitor]:
     try:
-        mons = get_backend("auto").screens()   # KWin additionally provides the work area
-    except Exception:  # noqa: BLE001 – fall back to kscreen/xrandr
+        mons = platform().get_backend("auto").screens()   # the backend may also know the work area
+    except Exception:  # noqa: BLE001 – fall back to the platform's detection
         mons = None
-    return mons or detect_monitors()
+    return mons or platform().detect_monitors()
 
 
 def render_config(monitors: list[Monitor], language: str) -> str:
@@ -78,31 +73,13 @@ def init(path: str | None, force: bool, language: str) -> Path:
     return target
 
 
-def _busctl(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["busctl", "--user", "call", *args], capture_output=True, text=True)
-
-
 def service_active() -> bool:
-    r = subprocess.run(["systemctl", "--user", "is-active", "fcwm.service"], capture_output=True, text=True)
-    return r.stdout.strip() == "active"
+    return platform().service_active()
 
 
 def cleanup() -> dict[str, int]:
-    """Removes everything the tool leaves behind in the KDE session: loaded KWin scripts,
-    global shortcuts, its own window rules and color schemes. The configuration stays."""
-    unloaded = 0
-    for plugin in PLUGINS:
-        r = _busctl("org.kde.KWin", "/Scripting", "org.kde.kwin.Scripting", "unloadScript", "s", plugin)
-        unloaded += r.stdout.strip().endswith("true")
-    names = _busctl("org.kde.KWin", "/component/kwin", "org.kde.kglobalaccel.Component", "shortcutNames").stdout
-    shortcuts = 0
-    for name in {n for n in names.split('"') if n.startswith(("fcwm-", "evewm-"))}:
-        r = _busctl("org.kde.kglobalaccel", "/kglobalaccel", "org.kde.KGlobalAccel", "unregister", "ss", "kwin", name)
-        shortcuts += r.stdout.strip().endswith("true")
-    rules = titlebar.remove_rules()
-    if rules:
-        _busctl("org.kde.KWin", "/KWin", "org.kde.KWin", "reconfigure")
-    return {"scripts": unloaded, "shortcuts": shortcuts, "rules": rules}
+    """Removes everything the tool leaves behind in the desktop session. The configuration stays."""
+    return platform().cleanup()
 
 
 def configured_port(config_path: str | None = None) -> int:
@@ -128,10 +105,8 @@ def ensure_running(port: int | None = None, config_path: str | None = None) -> s
     port = port or configured_port(config_path)
     url = f"http://127.0.0.1:{port}/"
     if not _listening(port):
-        has_unit = subprocess.run(["systemctl", "--user", "cat", "fcwm.service"],
-                                  capture_output=True).returncode == 0
-        if not (has_unit and port == service_port and config_path is None
-                and subprocess.run(["systemctl", "--user", "start", "fcwm.service"]).returncode == 0):
+        if not (port == service_port and config_path is None
+                and platform().service_installed() and platform().service_start()):
             cmd = [sys.executable, "-m", "fcwm"] + (["-c", config_path] if config_path else []) + \
                   ["web", "--port", str(port)]
             log_dir = Path.home() / ".cache" / "fcwm"
@@ -149,11 +124,8 @@ def ensure_running(port: int | None = None, config_path: str | None = None) -> s
 
 def open_ui(port: int | None = None, config_path: str | None = None) -> str:
     """Open the web UI in the browser; if fcwm is not running yet, start it first."""
-    import shutil
     url = ensure_running(port, config_path)
-    if shutil.which("xdg-open"):
-        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                         start_new_session=True)
+    platform().open_url(url)
     return url
 
 
@@ -175,13 +147,12 @@ def reload_config(port: int | None = None) -> str:
 
 
 def restart(port: int | None = None) -> str:
-    """Restart the running instance – as a service via systemd, otherwise it restarts itself."""
+    """Restart the running instance – as a service (Linux: systemd), otherwise it restarts itself."""
     import time
     service_port = configured_port()
     port = port or service_port
     if service_active() and port == service_port:
-        if subprocess.run(["systemctl", "--user", "restart", "fcwm.service"]).returncode != 0:
-            raise RuntimeError("systemctl --user restart fcwm failed")
+        platform().service_restart()
         how = "service"
     elif _listening(port):
         _post(port, "/api/restart")
@@ -193,5 +164,5 @@ def restart(port: int | None = None) -> str:
         if _listening(port):
             return how
         time.sleep(0.2)
-    raise RuntimeError(f"fcwm did not come back on port {port} – check `journalctl --user -u fcwm` "
-                       "or ~/.cache/fcwm/web.log")
+    hint = f"`{platform().log_hint}` or " if platform().log_hint else ""
+    raise RuntimeError(f"fcwm did not come back on port {port} – check {hint}~/.cache/fcwm/web.log")
