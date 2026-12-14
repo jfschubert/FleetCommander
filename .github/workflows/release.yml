@@ -1,6 +1,6 @@
 # Builds all packages and publishes them as a GitHub release.
 #
-#   Tag push "v1.2.3"  -> test, build Arch/Debian/Fedora packages + wheel/sdist, create the release
+#   Tag push "v1.2.3"  -> test, build Arch/Debian/Fedora packages, fcwm.exe + wheel/sdist, create the release
 #   Manual run         -> same builds, packages only as workflow artifacts (no release)
 #
 # Bump the version first with packaging/bump-version.sh – the check job fails if the tag and the
@@ -115,9 +115,46 @@ jobs:
           name: rpm
           path: rpmbuild/RPMS/noarch/*.rpm
 
+  windows:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install pyyaml pyinstaller
+      - name: Unit tests (Windows)
+        run: python -m unittest discover -s tests -v
+      - name: Build fcwm.exe
+        run: pyinstaller --noconfirm packaging/windows/fcwm.spec
+      - name: Smoke test on the runner's desktop
+        # runs the Win32 code for real: monitors, window list, a dry-run layout
+        run: |
+          $cfg = Join-Path $env:RUNNER_TEMP "fcwm\config.yaml"
+          dist\fcwm.exe --help
+          if ($LASTEXITCODE) { exit 1 }
+          dist\fcwm.exe -c $cfg init
+          if ($LASTEXITCODE) { exit 1 }
+          Get-Content $cfg
+          dist\fcwm.exe -c $cfg monitors
+          if ($LASTEXITCODE) { exit 1 }
+          dist\fcwm.exe -c $cfg windows --all
+          if ($LASTEXITCODE) { exit 1 }
+          dist\fcwm.exe -c $cfg apply -n
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Name the file
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item dist\fcwm.exe "out\fcwm-${{ needs.check.outputs.version }}-windows-x64.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*
+
   release:
     if: github.ref_type == 'tag'
-    needs: [check, python, arch, deb, rpm]
+    needs: [check, python, arch, deb, rpm, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -135,6 +172,7 @@ jobs:
           arch=$(cd dist && ls ./*.pkg.tar.zst | head -n1 | sed 's|^\./||')
           deb=$(cd dist && ls ./*.deb | head -n1 | sed 's|^\./||')
           rpm=$(cd dist && ls ./*.rpm | head -n1 | sed 's|^\./||')
+          exe=$(cd dist && ls ./*.exe | head -n1 | sed 's|^\./||')
           url="https://github.com/$REPO/releases/download/v$VERSION"
           cat > notes.md <<EOF
           ## Install
@@ -145,6 +183,7 @@ jobs:
           | Debian 13 / Ubuntu 25.04+ / KDE neon | download, then \`sudo apt install ./$deb\` |
           | Fedora 42+ | \`sudo dnf install $url/$rpm\` |
           | anything else | \`pipx install $url/fcwm-$VERSION-py3-none-any.whl\` |
+          | Windows 10/11 (preview: placement only) | download [$exe]($url/$exe), then \`fcwm init\` and \`fcwm web\` in a terminal |
 
           Then, as your user: \`fcwm init\` and \`systemctl --user enable --now fcwm\`.
           Upgrading from an older version: \`fcwm restart\` after the install.

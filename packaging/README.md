@@ -85,6 +85,22 @@ sudo packaging/install.sh --prefix /usr/local         # system-wide
 sudo packaging/install.sh --prefix /usr/local --uninstall
 ```
 
+## Windows (preview)
+
+`windows/fcwm.spec` builds a single `fcwm.exe` (console program, no Python needed on the target)
+with PyInstaller. PyInstaller does not cross-compile, so this runs on Windows – the `windows` job
+in `.github/workflows/release.yml` does it, runs the unit tests and smoke-tests the exe
+(monitors, window list, a dry-run layout) on the runner first:
+
+```powershell
+pip install pyyaml pyinstaller
+pyinstaller --noconfirm packaging/windows/fcwm.spec     # -> dist\fcwm.exe
+```
+
+Usage: `fcwm init`, then `fcwm web` (or `fcwm open`). The Windows platform currently places windows
+and detects monitors; hotkeys, overlays, title bars and autostart are not there yet. The exe has no
+icon and is unsigned, so SmartScreen warns on first start.
+
 ## Dependencies per distribution
 
 | What | Arch | Debian / Ubuntu | Fedora | openSUSE |

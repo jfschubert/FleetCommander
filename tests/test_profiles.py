@@ -108,12 +108,12 @@ class ProfileEditTest(unittest.TestCase):
             c.save_settings(cfg, monitor_labels={"nope": "x"})
 
     def test_invalid_model_is_not_written(self):
-        before = self.path.read_text()
+        before = self.path.read_text(encoding="utf-8")
         m = c.profile_to_model(self.cfg, self.cfg.profiles["Fleet-Fight"])
         m["assign"].append({"char": "X", "monitor": "nope", "slot": 0, "span": [1, 1]})
         with self.assertRaises(ValueError):
             c.save_profile(self.cfg, "Fleet-Fight", m, "Fleet-Fight")
-        self.assertEqual(self.path.read_text(), before)
+        self.assertEqual(self.path.read_text(encoding="utf-8"), before)
 
 
 if __name__ == "__main__":

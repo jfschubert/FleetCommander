@@ -45,7 +45,7 @@ class GridTest(unittest.TestCase):
 class PlanTest(unittest.TestCase):
     def setUp(self):
         p = ROOT / "tests" / "fixtures" / "config.yaml"
-        self.cfg = parse_text(p.read_text(), p)
+        self.cfg = parse_text(p.read_text(encoding="utf-8"), p)
         self.mons = [Monitor("DP-5", Rect(0, 0, 2160, 3840)),
                      Monitor("DP-1", Rect(2160, 1354, 3840, 2160), workarea=Rect(2160, 1354, 3840, 2116)),
                      Monitor("DP-4", Rect(6000, 0, 2160, 3840))]
