@@ -49,5 +49,44 @@ class PlatformTest(unittest.TestCase):
         self.assertEqual(p.overlays(_Backend()), (None, None))
 
 
+class WindowsLogicTest(unittest.TestCase):
+    """The Win32 bindings need Windows; the math and filters around them are tested everywhere."""
+
+    def test_outer_rect_adds_invisible_borders(self):
+        from fcwm.platforms.windows.backend import outer_rect
+        # Windows 10/11: 7 px invisible border left/right/bottom, none on top
+        window, frame = Rect(93, 100, 814, 607), Rect(100, 100, 800, 600)
+        self.assertEqual(outer_rect(Rect(0, 0, 1920, 1080), window, frame), Rect(-7, 0, 1934, 1087))
+        # no invisible borders (borderless EVE client): unchanged
+        self.assertEqual(outer_rect(Rect(5, 6, 7, 8), frame, frame), Rect(5, 6, 7, 8))
+
+    def test_candidates(self):
+        from fcwm.platforms.windows import api
+        from fcwm.platforms.windows.backend import is_candidate
+        self.assertTrue(is_candidate(True, False, 0, "EVE - A"))
+        self.assertFalse(is_candidate(False, False, 0, "EVE - A"))          # hidden
+        self.assertFalse(is_candidate(True, True, 0, "EVE - A"))            # other virtual desktop
+        self.assertFalse(is_candidate(True, False, 0, ""))                  # no title
+        self.assertFalse(is_candidate(True, False, api.WS_EX_TOOLWINDOW, "Tool"))
+        self.assertTrue(is_candidate(True, False, api.WS_EX_TOOLWINDOW | api.WS_EX_APPWINDOW, "App"))
+
+    def test_names_and_ids(self):
+        from fcwm.platforms.windows.backend import exe_name, hwnd_of, window_id
+        from fcwm.platforms.windows.monitors import device_name, rect_of
+        self.assertEqual(exe_name(r"C:\EVE\tq\bin64\exefile.exe"), "exefile.exe")
+        self.assertEqual(hwnd_of(window_id(0x1A2B)), 0x1A2B)
+        self.assertEqual(device_name("\\\\.\\DISPLAY2"), "DISPLAY2")
+
+        class R:
+            left, top, right, bottom = -1920, 0, 0, 1040
+        self.assertEqual(rect_of(R), Rect(-1920, 0, 1920, 1040))
+
+    def test_default_class_matches_eve(self):
+        import re
+        from fcwm.platforms.windows import WindowsPlatform
+        self.assertTrue(re.match(WindowsPlatform.eve_class_regex, "exefile.exe"))
+        self.assertEqual(WindowsPlatform.backend_names, ("auto", "win32"))
+
+
 if __name__ == "__main__":
     unittest.main()

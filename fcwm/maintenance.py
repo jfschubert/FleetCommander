@@ -26,6 +26,15 @@ def _monitors() -> list[Monitor]:
     return mons or platform().detect_monitors()
 
 
+def _class_line() -> list[str]:
+    """Window class filter for EVE clients – it differs per platform (Proton: steam_app_8500)."""
+    cls = platform().eve_class_regex
+    if not cls:
+        return []
+    note = "Steam/Proton; leave empty for other launchers" if "steam" in cls else "program file of the EVE client"
+    return [f"    resource_class: '{cls}'   # {note}"]
+
+
 def render_config(monitors: list[Monitor], language: str) -> str:
     """Starter configuration: each monitor as a 2x2 grid (portrait 1x2), one profile that fills all."""
     mons = sorted(monitors, key=lambda m: (m.geometry.x, m.geometry.y))
@@ -40,7 +49,7 @@ def render_config(monitors: list[Monitor], language: str) -> str:
         f"  language: {language}",
         "  match:",
         "    caption_regex: '^EVE - (?P<char>.+)$'",
-        "    resource_class: '^steam_app_8500$'   # Steam/Proton; leave empty for other launchers",
+        *_class_line(),
         "",
         "monitors:",
     ]

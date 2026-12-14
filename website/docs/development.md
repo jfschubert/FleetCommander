@@ -23,6 +23,10 @@ fcwm/
       titlebar.py    title bars via KWin window rules
       separators.py  separator lines between clients (KWin QML overlay)
       previews.py    preview slots with live images (KWin QML, WindowThumbnail)
+    windows/       Windows 10/11 (in progress: placement and monitors, no hotkeys/overlays yet):
+      api.py         Win32 calls via ctypes, per-monitor DPI awareness
+      backend.py     list/move/raise/activate windows (visible frame, invisible borders added back)
+      monitors.py    monitors with work area, scale and model name
   app.py           shared logic for CLI and web (apply, preview, state)
   autoplace.py     listener thread, debounce/batch placement, hotkeys, locking, events (SSE)
   i18n.py          message lookup (strings in fcwm/locales/)

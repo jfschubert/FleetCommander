@@ -47,6 +47,7 @@ class LinuxPlatform(Platform):
     name = "linux"
     backend_names = ("auto", "kwin", "x11")
     log_hint = "journalctl --user -u fcwm"
+    eve_class_regex = "^steam_app_8500$"         # Steam/Proton
 
     # -- Windows and monitors -------------------------------------------------------------
     def get_backend(self, name: str = "auto") -> Backend:

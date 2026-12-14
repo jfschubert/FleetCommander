@@ -29,6 +29,7 @@ class Platform(ABC):
     name = "base"
     backend_names: tuple[str, ...] = ("auto",)   # choices for settings.backend / --backend
     log_hint = ""                                # where to look when the service does not start
+    eve_class_regex = ""                         # window class of EVE clients for `fcwm init`
 
     # -- Windows and monitors (required) ------------------------------------------------
     @abstractmethod

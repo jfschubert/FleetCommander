@@ -15,4 +15,7 @@ def current() -> Platform:
     if sys.platform.startswith("linux"):
         from .linux import LinuxPlatform
         return LinuxPlatform()
+    if sys.platform == "win32":
+        from .windows import WindowsPlatform
+        return WindowsPlatform()
     raise FcwmError("unsupported_platform", name=sys.platform)
