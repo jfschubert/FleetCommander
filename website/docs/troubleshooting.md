@@ -27,6 +27,9 @@ title: Troubleshooting & limitations
 
 - Hotkeys, lock, separators and previews need **KWin** (Plasma) and a running `fcwm web` / `fcwm watch`.
   The X11 backend (`wmctrl`/`xdotool`) only arranges windows.
+- On **Windows**, fcwm arranges, stacks and activates windows; hotkeys, lock, separators, previews, title
+  bars and autostart are missing so far, and new clients are noticed by polling (every 2 s). See
+  [Windows](windows.md#limitations).
 - The KWin backend writes a few lines to the user journal per query or window event (the KWin script's
   return channel).
 - The web UI has no authentication. It listens on `127.0.0.1` by default; it can move windows and overwrite the

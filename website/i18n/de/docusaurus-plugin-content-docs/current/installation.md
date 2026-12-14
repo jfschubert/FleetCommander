@@ -73,11 +73,17 @@ Die Konfiguration in `~/.config/fcwm/` bleibt erhalten.
 
 ## Andere Distributionen
 
-Pakete für **Debian/Ubuntu** und **Fedora/openSUSE** kommen gerade unter `packaging/` im Repository dazu.
-Siehe dort [`packaging/README`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md) für den aktuellen Stand und die Bauanleitung.
+Die Release-Pakete decken **Debian/Ubuntu** und **Fedora/openSUSE** ab; zum Selberbauen siehe
+[`packaging/README`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md).
+Für alles andere installiert `packaging/install.sh` pro Benutzer (oder systemweit mit `--prefix /usr/local`),
+oder das Wheel per `pipx install`.
 
-Bis dahin lässt sich fcwm direkt aus dem Quellordner starten: Abhängigkeiten aus der Tabelle oben installieren
+fcwm lässt sich auch direkt aus dem Quellordner starten: Abhängigkeiten aus der Tabelle oben installieren
 und im Repository `./fcwm.sh` (oder `python3 -m fcwm`) verwenden.
+
+## Windows
+
+Siehe [Windows](windows.md) – `fcwm.exe` wird mit PyInstaller gebaut, auf dem Zielrechner ist kein Python nötig.
 
 ## Umstieg von `evewm`
 

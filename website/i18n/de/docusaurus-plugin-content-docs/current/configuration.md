@@ -24,7 +24,7 @@ Schlüssel auf oberster Ebene:
 
 ```yaml
 settings:
-  backend: auto            # auto | kwin (Wayland + X11 unter Plasma) | x11 (wmctrl/xdotool)
+  backend: auto            # auto | kwin (Wayland + X11 unter Plasma) | x11 (wmctrl/xdotool) | win32 (Windows)
   language: de             # de | en – Sprache der CLI-/Server-Meldungen
   web: {host: 127.0.0.1, port: 8765}
   match:
@@ -39,7 +39,7 @@ settings:
 
 | Schlüssel | Standard | Beschreibung |
 |---|---|---|
-| `backend` | `auto` | `kwin` funktioniert unter Plasma mit Wayland und X11; `x11` nutzt `wmctrl`/`xdotool` ohne KWin. |
+| `backend` | `auto` | `kwin` funktioniert unter Plasma mit Wayland und X11; `x11` nutzt `wmctrl`/`xdotool` ohne KWin. Unter Windows sind `auto` und `win32` dasselbe. |
 | `language` | `$LANG` | Sprachcode für CLI- und Server-Meldungen (`en`, `de` oder eine [hinzugefügte Sprache](translations.md)). Die Web-UI hat eine eigene Auswahl (Einstellungen → Allgemein, im Browser gespeichert). Die CLI-Option `--lang` hat Vorrang. |
 | `web.host` | `127.0.0.1` | Adresse, auf der die Web-UI lauscht. |
 | `web.port` | `8765` | Port der Web-UI. |
@@ -232,6 +232,7 @@ blocked:
 | `resize` | `false`: Fenster behält seine eigene Grösse (auf das Feld begrenzt, zentriert). Standard `true`. |
 | `preview` | `all` oder `hidden` – macht das Feld zum [Vorschau-Feld](previews.md#preview-slots). |
 | `show` | Für Vorschau-Felder: `always` (Standard) oder `eve` (nur solange ein EVE-Client aktiv ist). |
+| `source` | Für Vorschau-Felder: ein Stapel (`"monitor:feld"`), dessen Reihenfolge die Kacheln folgen. Standard: alphabetisch. |
 
 `match`, `stack`, `catch_all`, `exclude` und `resize` sind unter [Fensterzonen](window-zones.md) ausführlich
 beschrieben.

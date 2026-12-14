@@ -8,7 +8,7 @@ const sidebars = {
       type: 'category',
       label: 'Getting started',
       collapsed: false,
-      items: ['installation', 'quick-start'],
+      items: ['installation', 'quick-start', 'windows'],
     },
     {
       type: 'category',

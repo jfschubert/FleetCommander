@@ -27,6 +27,9 @@ title: Fehlersuche & Grenzen
 
 - Kurzbefehle, Fixieren, Trennlinien und Vorschauen benötigen **KWin** (Plasma) und ein laufendes
   `fcwm web` / `fcwm watch`. Das X11-Backend (`wmctrl`/`xdotool`) ordnet nur an.
+- Unter **Windows** ordnet fcwm Fenster an, stapelt und aktiviert sie; Kurzbefehle, Fixieren, Trennlinien,
+  Vorschauen, Titelleisten und Autostart fehlen bisher, neue Clients werden per Abfrage (alle 2 s) erkannt.
+  Siehe [Windows](windows.md#limitations).
 - Das KWin-Backend schreibt pro Abfrage bzw. Fenster-Ereignis ein paar Zeilen ins User-Journal (Rückkanal des
   KWin-Skripts).
 - Die Web-UI hat keine Anmeldung. Sie lauscht standardmässig nur auf `127.0.0.1`; sie kann Fenster verschieben

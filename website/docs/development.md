@@ -38,7 +38,8 @@ fcwm/
     css/app.css      styles
     js/*.js          classic scripts in load order: i18n, core, model, cells, settings, move,
                      profiles, render, gridlines, controls (shared global scope)
-packaging/         systemd service, menu entry, distribution packages (arch/PKGBUILD …)
+packaging/         systemd service, menu entry, distribution packages (arch/PKGBUILD …),
+                   windows/ (PyInstaller spec for fcwm.exe, Wine build script)
 website/           this documentation (Docusaurus)
 ```
 
@@ -86,5 +87,5 @@ python3 website/screenshots/take.py
 
 `packaging/bump-version.sh X.Y.Z "changelog line"` sets the version in every place it is recorded. Pushing
 the tag `vX.Y.Z` runs `.github/workflows/release.yml`: tests, a version check, the Arch, Debian and Fedora
-packages plus wheel and sdist, and a GitHub release with all files and `SHA256SUMS`. Details:
+packages, `fcwm.exe` (built and smoke-tested on a Windows runner) plus wheel and sdist, and a GitHub release with all files and `SHA256SUMS`. Details:
 [`packaging/README.md`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md#releasing-a-new-version).

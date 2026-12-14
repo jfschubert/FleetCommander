@@ -23,7 +23,7 @@ Top-level keys:
 
 ```yaml
 settings:
-  backend: auto            # auto | kwin (Wayland + X11 under Plasma) | x11 (wmctrl/xdotool)
+  backend: auto            # auto | kwin (Wayland + X11 under Plasma) | x11 (wmctrl/xdotool) | win32 (Windows)
   language: en             # de | en – language of CLI/server messages
   web: {host: 127.0.0.1, port: 8765}
   match:
@@ -38,7 +38,7 @@ settings:
 
 | Key | Default | Description |
 |---|---|---|
-| `backend` | `auto` | `kwin` works on Wayland and X11 under Plasma; `x11` uses `wmctrl`/`xdotool` without KWin. |
+| `backend` | `auto` | `kwin` works on Wayland and X11 under Plasma; `x11` uses `wmctrl`/`xdotool` without KWin. On Windows, `auto` and `win32` are the same. |
 | `language` | `$LANG` | Language code for CLI and server messages (`en`, `de`, or any [added language](translations.md)). The web UI has its own selector (Settings → General, remembered by the browser). The CLI option `--lang` wins. |
 | `web.host` | `127.0.0.1` | Listen address of the web UI. |
 | `web.port` | `8765` | Port of the web UI. |
@@ -229,6 +229,7 @@ blocked:
 | `resize` | `false`: keep the window's own size (capped to the slot, centered). Default `true`. |
 | `preview` | `all` or `hidden` – turns the slot into a [preview slot](previews.md#preview-slots). |
 | `show` | For preview slots: `always` (default) or `eve` (only while an EVE client is active). |
+| `source` | For preview slots: a stack (`"monitor:slot"`) whose order the tiles follow. Default: alphabetical. |
 
 `match`, `stack`, `catch_all`, `exclude` and `resize` are explained in detail in
 [Window zones](window-zones.md).

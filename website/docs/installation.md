@@ -73,11 +73,17 @@ Your config in `~/.config/fcwm/` is kept.
 
 ## Other distributions
 
-Packages for **Debian/Ubuntu** and **Fedora/openSUSE** are being added under `packaging/` in the repository.
-See [`packaging/README`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md) there for the current state and build instructions.
+The release packages cover **Debian/Ubuntu** and **Fedora/openSUSE**; to build them yourself, see
+[`packaging/README`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md).
+For anything else, `packaging/install.sh` installs per user (or system-wide with `--prefix /usr/local`),
+or the wheel works with `pipx install`.
 
-Until then you can run fcwm straight from a checkout: install the dependencies from the table above and use
+You can also run fcwm straight from a checkout: install the dependencies from the table above and use
 `./fcwm.sh` (or `python3 -m fcwm`) from the repository root.
+
+## Windows
+
+See [Windows](windows.md) – `fcwm.exe` is built with PyInstaller, no Python needed on the target.
 
 ## Coming from `evewm`
 

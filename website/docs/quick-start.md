@@ -52,7 +52,7 @@ not given. See [Web UI address](configuration.md#web-ui-address).
 | Option | Description |
 |---|---|
 | `-c`, `--config PATH` | Path to `config.yaml` / `.json`. |
-| `-b`, `--backend auto\|kwin\|x11` | Force a backend. |
+| `-b`, `--backend auto\|kwin\|x11` | Force a backend. On Windows: `auto\|win32`. |
 | `-l`, `--lang de\|en` | Output language (default: `settings.language`, otherwise `$LANG`). |
 | `-v`, `--verbose` | Debug logging. |
 | `-V`, `--version` | Print the version. |

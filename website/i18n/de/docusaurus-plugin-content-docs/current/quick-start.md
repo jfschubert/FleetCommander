@@ -52,7 +52,7 @@ eingestellten Port, wenn `--port` fehlt. Siehe [Adresse der Web-UI](configuratio
 | Option | Beschreibung |
 |---|---|
 | `-c`, `--config PFAD` | Pfad zur `config.yaml` / `.json`. |
-| `-b`, `--backend auto\|kwin\|x11` | Backend erzwingen. |
+| `-b`, `--backend auto\|kwin\|x11` | Backend erzwingen. Unter Windows: `auto\|win32`. |
 | `-l`, `--lang de\|en` | Sprache der Ausgaben (Standard: `settings.language`, sonst `$LANG`). |
 | `-v`, `--verbose` | Debug-Ausgaben. |
 | `-V`, `--version` | Version ausgeben. |

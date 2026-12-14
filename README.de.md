@@ -4,11 +4,12 @@
 
 🇬🇧 [English version](README.md) · 📖 **[Dokumentation](https://jfschubert.github.io/FleetCommander/de/)**
 
-Ordnet EVE-Online-Clients unter KDE Plasma (Wayland **und** X11) anhand eines Rasters pro Monitor an.
-Profile legen fest, welcher Charakter in welchem Slot landet. Steuerung per CLI, KDE-Kurzbefehl oder Web-UI.
+Ordnet EVE-Online-Clients unter KDE Plasma (Wayland **und** X11) anhand eines Rasters pro Monitor an – und,
+als Vorschau, unter Windows 10/11. Profile legen fest, welcher Charakter in welchem Slot landet. Steuerung
+per CLI, globalem Kurzbefehl oder Web-UI.
 
 fcwm ordnet Fenster nur an, schaltet und zeigt Vorschauen – es sendet nie Eingaben an Clients (gleiche
-Kategorie wie EVE-O Preview). Getestet mit Plasma 6.7 / KWin 6.7 (Wayland).
+Kategorie wie EVE-O Preview). Getestet mit Plasma 6.8 / KWin 6.8 (Wayland).
 
 ![FleetCommander Layout-Editor](website/static/img/screenshots/layout-de.png)
 
@@ -20,7 +21,8 @@ Kategorie wie EVE-O Preview). Getestet mit Plasma 6.7 / KWin 6.7 (Wayland).
 - **Fensterzonen**: Felder für Browser, RIFT, Editor … frei halten – passende Fenster dort stapeln oder
   jedes neu geöffnete Fenster in einem Feld auffangen
 - **Globale Kurzbefehle** zum Layout-Wechsel und Stapel-Durchschalten, Fenster **fixieren**
-- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin (ohne Bildschirmaufnahme)
+- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin (ohne Bildschirmaufnahme):
+  immer im Vordergrund, Kacheln in derselben Reihenfolge wie der Stapel
 - Ausgeblendete **Titelleisten** und **Trennlinien** zwischen Clients
 - **Web-UI** mit Drag-&-Drop-Profil-Editor (Deutsch / Englisch)
 
@@ -30,7 +32,11 @@ Fensterzonen funktionieren mit jedem Fenster – fcwm ist damit auch ein allgeme
 KDE Plasma. Ich nutze es auch bei der Arbeit, um meine Entwicklungsumgebung anzuordnen: IDE, Terminals, Browser
 und Chat bekommen jeweils einen festen Platz, und ein Kurzbefehl wechselt zwischen den Layouts.
 
-## Installation (Arch Linux)
+## Installation (Linux)
+
+Jedes [Release](https://github.com/jfschubert/FleetCommander/releases) enthält Pakete für Arch, Debian/Ubuntu
+und Fedora sowie ein Python-Wheel; die Release-Notes nennen den Installationsbefehl. Unter Arch aus dem
+Quellcode bauen:
 
 ```bash
 git clone https://github.com/jfschubert/FleetCommander.git
@@ -40,12 +46,12 @@ fcwm init                            # Startkonfiguration -> ~/.config/fcwm/conf
 systemctl --user enable --now fcwm   # läuft mit der Plasma-Sitzung
 ```
 
-Pakete für andere Distributionen: siehe [`packaging/README.md`](packaging/README.md).
+Debian-/Fedora-Pakete selbst bauen: siehe [`packaging/README.md`](packaging/README.md).
 Abhängigkeiten, Aktualisieren und Deinstallieren: [Installation](https://jfschubert.github.io/FleetCommander/de/docs/installation/).
 
 ## Windows (Vorschau)
 
-Eine Windows-Version ist in Arbeit: Sie platziert Fenster und erkennt Monitore; Kurzbefehle,
+Die Windows-Version platziert und stapelt Fenster und erkennt Monitore; Kurzbefehle, Fixieren,
 Vorschau, Trennlinien, Titelleisten und Autostart fehlen noch. `fcwm.exe` selbst bauen:
 
 Unter Windows 10/11, in PowerShell:
@@ -79,7 +85,7 @@ packaging/windows/build-exe.sh                         # -> dist/fcwm.exe
 
 Danach unter Windows: `fcwm.exe init`, `fcwm.exe web` und http://127.0.0.1:8765/ öffnen. Die
 EVE-Clients auf Fenstermodus oder festes Fenster stellen. Die exe ist nicht signiert, SmartScreen
-warnt deshalb beim ersten Start.
+warnt deshalb beim ersten Start. Mehr: [Windows](https://jfschubert.github.io/FleetCommander/de/docs/windows/).
 
 ## Schnellstart
 

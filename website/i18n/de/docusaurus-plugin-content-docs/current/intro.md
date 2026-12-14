@@ -8,8 +8,8 @@ description: FleetCommander (fcwm) ordnet EVE-Online-Clients unter KDE Plasma in
 # FleetCommander
 
 **FleetCommander** (`fcwm`) ordnet EVE-Online-Clients unter KDE Plasma (Wayland **und** X11) anhand eines
-Rasters pro Monitor an. Profile legen fest, welcher Charakter in welchem Feld landet. Gesteuert wird per CLI,
-KDE-Kurzbefehl oder über die eingebaute Web-UI.
+Rasters pro Monitor an – und, als Vorschau, unter [Windows 10/11](windows.md). Profile legen fest, welcher
+Charakter in welchem Feld landet. Gesteuert wird per CLI, globalem Kurzbefehl oder über die eingebaute Web-UI.
 
 ## Funktionen
 
@@ -20,12 +20,13 @@ KDE-Kurzbefehl oder über die eingebaute Web-UI.
 - **Auto-Platzierung**: ein Listener platziert Clients, sobald sie sich einloggen – gleichzeitige Logins werden gesammelt.
 - **Fensterzonen**: Felder für andere Programme frei halten (Browser, RIFT, Editor …), passende Fenster dort
   stapeln oder jedes neu geöffnete Fenster in einem Feld auffangen.
-- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin selbst (ohne Bildschirmaufnahme).
+- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin selbst (ohne Bildschirmaufnahme),
+  immer im Vordergrund und in derselben Reihenfolge wie der Stapel.
 - **Fixieren**, ausgeblendete **Titelleisten** und **Trennlinien** zwischen Clients.
 - **Web-UI** mit Drag-&-Drop-Profil-Editor, auf Deutsch und Englisch.
 
 fcwm ordnet Fenster nur an, schaltet und zeigt Vorschauen – es **sendet nie Eingaben an Clients** (gleiche
-Kategorie wie EVE-O Preview). Getestet mit Plasma 6.7 / KWin 6.7 (Wayland).
+Kategorie wie EVE-O Preview). Getestet mit Plasma 6.8 / KWin 6.8 (Wayland).
 
 ## Nicht nur für EVE
 
@@ -36,7 +37,8 @@ zwischen den Layouts.
 
 ## Wie geht es weiter?
 
-- [Installation](installation.md) – Abhängigkeiten und das Arch-Paket.
+- [Installation](installation.md) – Pakete, Abhängigkeiten, das Arch-Paket selbst bauen.
+- [Windows](windows.md) – `fcwm.exe` bauen und starten (Vorschau).
 - [Schnellstart & CLI](quick-start.md) – die ersten Befehle und alle Befehle im Überblick.
 - [Web-UI](web-ui.md) – der Profil-Editor.
 - [Konfigurationsreferenz](configuration.md) – alle Schlüssel der `config.yaml`.
