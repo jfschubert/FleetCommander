@@ -43,6 +43,42 @@ systemctl --user enable --now fcwm   # runs with your Plasma session
 Packages for other distributions: see [`packaging/README.md`](packaging/README.md).
 Dependencies, updating and uninstalling: [Installation](https://jfschubert.github.io/FleetCommander/docs/installation/).
 
+## Windows (preview)
+
+A Windows build is in progress: it places windows and detects monitors; hotkeys, previews,
+separator lines, title bars and autostart are not there yet. Build `fcwm.exe` yourself:
+
+On Windows 10/11, in PowerShell:
+
+```powershell
+# 1. Python and Git, once (or the installers from python.org / git-scm.com;
+#    then open a new PowerShell so both are on PATH)
+winget install -e --id Python.Python.3.13
+winget install -e --id Git.Git
+
+# 2. Source and a build environment of its own
+git clone https://github.com/jfschubert/FleetCommander.git
+cd FleetCommander
+py -m venv .venv
+.venv\Scripts\python -m pip install pyyaml pyinstaller
+
+# 3. Test and build
+.venv\Scripts\python -m unittest discover -s tests
+.venv\Scripts\python -m PyInstaller --noconfirm packaging\windows\fcwm.spec   # -> dist\fcwm.exe
+```
+
+Calling `.venv\Scripts\python` directly avoids activating the venv, which PowerShell's default
+execution policy blocks. To update later: `git pull` and repeat step 3.
+
+On Linux with Wine (downloads Windows Python into a separate Wine prefix, `~/.cache/fcwm/wine`):
+
+```bash
+packaging/windows/build-exe.sh                         # -> dist/fcwm.exe
+```
+
+Then on Windows: `fcwm.exe init`, `fcwm.exe web` and open http://127.0.0.1:8765/. Set the EVE
+clients to windowed or fixed-window mode. The exe is unsigned, so SmartScreen warns on first start.
+
 ## Quick start
 
 ```bash

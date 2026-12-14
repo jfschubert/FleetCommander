@@ -97,6 +97,9 @@ pip install pyyaml pyinstaller
 pyinstaller --noconfirm packaging/windows/fcwm.spec     # -> dist\fcwm.exe
 ```
 
+On Linux, `packaging/windows/build-exe.sh` does the same under Wine (Windows Python in its own
+prefix, `~/.cache/fcwm/wine`; override with `WINEPREFIX`/`PYTHON_VERSION`).
+
 Usage: `fcwm init`, then `fcwm web` (or `fcwm open`). The Windows platform currently places windows
 and detects monitors; hotkeys, overlays, title bars and autostart are not there yet. The exe has no
 icon and is unsigned, so SmartScreen warns on first start.
