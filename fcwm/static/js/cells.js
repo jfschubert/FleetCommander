@@ -82,6 +82,7 @@ function editCell(mon, slot, sub = null) {
   $("cpLabel").value = b.label || ""; $("cpMatch").value = b.match || "";
   $("cpPreview").value = b.preview || "";
   $("cpShow").value = b.preview_show || "always";
+  fillStackSelect($("cpSource"), b.source, t("pvSourceAlpha"));
   $("cpStack").checked = !!b.stack; $("cpCatch").checked = !!b.catch_all;
   $("cpExclude").value = b.exclude || ""; $("cpKeepSize").checked = b.resize === false;
   syncCellPop();
@@ -102,6 +103,7 @@ function saveCellPop() {
     if ((state.windows || []).some(([cap, cls]) => m === cap || m === cls)) m = m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     b.preview = $("cpPreview").value;
     b.preview_show = $("cpShow").value;
+    b.source = b.preview ? $("cpSource").value : "";
     const win = !b.preview;          // preview and window in the same cell are mutually exclusive
     b.match = win ? m : "";
     b.stack = win && $("cpStack").checked;
@@ -149,9 +151,21 @@ document.querySelectorAll("[data-of]").forEach(b => b.onclick = () => {
 });
 $("ofClose").onclick = () => { $("ofpop").style.display = "none"; };
 
-// ---- Preview bar on a stack: model().stack_previews = {"center:1": {mode, edge, size, show}}
+// ---- Stacks of the current plan (cells with at least two clients) as choices for a preview's order
+function fillStackSelect(sel, current, firstLabel, exclude = "") {
+  const stacks = {};
+  for (const p of (plan && plan.placements) || []) (stacks[`${p.monitor}:${sl(p.slot, p.sub)}`] ||= []).push(p.char);
+  const keys = Object.keys(stacks).filter(k => stacks[k].length > 1 && k !== exclude);
+  if (current && current !== exclude && !keys.includes(current)) keys.push(current);
+  sel.innerHTML = `<option value="">${esc(firstLabel)}</option>` + keys.map(k =>
+    `<option value="${esc(k)}">${esc(k)}${stacks[k] ? " · " + esc(stacks[k].join(", ")) : ""}</option>`).join("");
+  sel.value = current && current !== exclude ? current : "";
+}
+
+// ---- Preview bar on a stack: model().stack_previews = {"center:1": {mode, edge, size, show, source}}
 function openSpPop(mon, slot, sub) {
   const key = `${mon}:${sl(slot, sub)}`, pop = $("sppop"), cur = (model().stack_previews || {})[key] || {};
+  fillStackSelect($("spvSource"), cur.source, t("pvSourceSelf"), key);
   const el = document.querySelector(`[data-mon="${mon}"][data-slot="${slot}"][data-sub="${sub ?? ""}"]`);
   $("spvTitle").textContent = t("spvTitle", {cell: key});
   $("spvMode").value = cur.mode || ""; $("spvEdge").value = cur.edge || "bottom";
@@ -165,10 +179,10 @@ function saveSpPop(sizeDelta = 0) {
   const size = Math.max(5, Math.min(60, (parseInt($("spvSize").textContent) || 18) + sizeDelta));
   $("spvSize").textContent = `${size} %`;
   if (!mode) delete m.stack_previews[key];
-  else m.stack_previews[key] = {mode, edge: $("spvEdge").value, size, show: $("spvShow").value};
+  else m.stack_previews[key] = {mode, edge: $("spvEdge").value, size, show: $("spvShow").value, source: $("spvSource").value};
   changed();
 }
-["spvMode", "spvEdge", "spvShow"].forEach(id => $(id).onchange = () => saveSpPop());
+["spvMode", "spvEdge", "spvShow", "spvSource"].forEach(id => $(id).onchange = () => saveSpPop());
 document.querySelectorAll("[data-spv]").forEach(b => b.onclick = () => saveSpPop(b.dataset.spv === "+" ? 2 : -2));
 $("spvClose").onclick = () => { $("sppop").style.display = "none"; };
 

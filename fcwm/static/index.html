@@ -280,6 +280,7 @@
   <label class="f"><span data-i18n="spvMode"></span><select id="spvMode">
     <option value="" data-i18n="pvOff"></option><option value="stack" data-i18n="spvStack"></option><option value="all" data-i18n="pvAll"></option>
   </select></label>
+  <label class="f"><span data-i18n="pvSource"></span><select id="spvSource"></select></label>
   <label class="f"><span data-i18n="spvEdge"></span><select id="spvEdge">
     <option value="bottom" data-i18n="edgeBottom"></option><option value="top" data-i18n="edgeTop"></option>
     <option value="left" data-i18n="edgeLeft"></option><option value="right" data-i18n="edgeRight"></option>
@@ -318,9 +319,12 @@
   <label class="f"><span data-i18n="cpPreview"></span><select id="cpPreview">
     <option value="" data-i18n="pvOff"></option><option value="all" data-i18n="pvAll"></option><option value="hidden" data-i18n="pvHidden"></option>
   </select></label>
-  <label class="f" id="cpShowWrap"><span data-i18n="pvShow"></span><select id="cpShow">
-    <option value="always" data-i18n="pvAlways"></option><option value="eve" data-i18n="pvEve"></option>
-  </select></label>
+  <div id="cpShowWrap" style="display:grid;gap:8px">
+    <label class="f"><span data-i18n="pvShow"></span><select id="cpShow">
+      <option value="always" data-i18n="pvAlways"></option><option value="eve" data-i18n="pvEve"></option>
+    </select></label>
+    <label class="f"><span data-i18n="pvSource"></span><select id="cpSource"></select></label>
+  </div>
   <div id="cpWinOpts" style="display:grid;gap:8px">
     <label class="f"><span data-i18n="cpMatch"></span><input id="cpMatch" list="cpWins" size="24"></label>
     <label class="switch"><input type="checkbox" id="cpStack"><span class="track"></span><span class="lbl" data-i18n="cpStack"></span><span class="info" data-tip="cpStackHint">i</span></label>

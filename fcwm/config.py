@@ -49,6 +49,19 @@ def slot_text(slot: int, sub: int | None) -> str:
     return f"{slot}" if sub is None else f"{slot}.{sub}"
 
 
+def parse_cell_key(value, monitors, where: str) -> str:
+    """Cell reference like "left:3" or "center:1.0" -> normalized key ("" if empty)."""
+    if not value:
+        return ""
+    mon, _, slot = str(value).partition(":")
+    if mon not in monitors:
+        raise ConfigError("unknown_monitor", mon=mon, where=where)
+    try:
+        return f"{mon}:{slot_text(*parse_slot(slot or 0))}"
+    except ValueError as e:
+        raise ConfigError("invalid_cell", value=value) from e
+
+
 @dataclass
 class Profile:
     name: str
@@ -89,6 +102,7 @@ class BlockedCell:
     sub: int | None = None
     preview: str = ""           # "", "all" (all clients) or "hidden" (only covered/minimized)
     preview_show: str = "always"  # "always" or "eve" (visible only while an EVE client is active)
+    source: str = ""            # preview: stack ("mon:slot") whose order the tiles follow
     stack: bool = False         # take all matching windows as a stack (otherwise only the first)
     catch_all: bool = False     # catch-all cell: newly opened windows without their own rule end up here
     resize: bool = True         # False = keep window size (at most the cell size), center within the cell
@@ -183,7 +197,9 @@ def parse_profile(name: str, p: dict | None, monitors: dict[str, MonitorCfg]) ->
             "mode": mode,
             "edge": v.get("edge", "bottom") if v.get("edge") in ("bottom", "top", "left", "right") else "bottom",
             "size": max(5, min(60, int(v.get("size") or 18))),
-            "show": v.get("show") if v.get("show") in ("always", "eve") else "always"}
+            "show": v.get("show") if v.get("show") in ("always", "eve") else "always",
+            # stack whose members/order the strip shows; default: the stack under the strip
+            "source": parse_cell_key(v.get("source"), monitors, f"{name} / stack_previews")}
     blocked = []
     for key, v in (p.get("blocked") or {}).items():
         mon, _, slot = str(key).partition(":")
@@ -208,7 +224,9 @@ def parse_profile(name: str, p: dict | None, monitors: dict[str, MonitorCfg]) ->
                                    stack=windows and bool(v.get("stack")),
                                    catch_all=windows and bool(v.get("catch_all")),
                                    resize=bool(v.get("resize", True)),
-                                   exclude=str(v.get("exclude") or "") if windows else ""))
+                                   exclude=str(v.get("exclude") or "") if windows else "",
+                                   source=parse_cell_key(v.get("source"), monitors, f"{name} / blocked")
+                                   if preview else ""))
     return Profile(
         name=name, description=p.get("description", "") or "", grids=grids, blocked=blocked, subgrids=subgrids,
         overflow=overflow, hotkey=str(p.get("hotkey") or ""), stack_hotkeys=stack_hotkeys,
@@ -379,7 +397,7 @@ def profile_to_model(cfg: Config, profile: Profile) -> dict:
         "disabled": list(profile.disabled),
         "blocked": [{"monitor": b.monitor, "slot": b.slot, "sub": b.sub, "label": b.label, "match": b.match,
                      "preview": b.preview, "preview_show": b.preview_show, "stack": b.stack,
-                     "catch_all": b.catch_all, "resize": b.resize, "exclude": b.exclude}
+                     "catch_all": b.catch_all, "resize": b.resize, "exclude": b.exclude, "source": b.source}
                     for b in profile.blocked],
         "stack_previews": {k: dict(v) for k, v in profile.stack_previews.items()},
         "subgrids": [{"monitor": m, "slot": s, "grid": [g.cols, g.rows], "weights": weights_model(g)}
@@ -467,6 +485,8 @@ def model_to_raw(cfg: Config, model: dict, old_raw: dict | None = None) -> dict:
             entry["size"] = int(v["size"])
         if v.get("show") == "eve":
             entry["show"] = "eve"
+        if v.get("source") and v["source"] != k:
+            entry["source"] = v["source"]
         sp[k] = entry
     if sp:
         raw["stack_previews"] = sp
@@ -481,6 +501,8 @@ def model_to_raw(cfg: Config, model: dict, old_raw: dict | None = None) -> dict:
             entry["preview"] = preview
             if b.get("preview_show") == "eve":
                 entry["show"] = "eve"
+            if b.get("source"):
+                entry["source"] = b["source"]
             blocked[key] = entry
         else:
             entry = {"label": label}

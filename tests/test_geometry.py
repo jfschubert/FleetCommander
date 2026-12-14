@@ -152,6 +152,29 @@ class BlockedCellTest(PlanTest):
         raw = model_to_raw(self.cfg, profile_to_model(self.cfg, prof))
         self.assertEqual(raw["stack_previews"], {"center:0": {"mode": "stack", "edge": "right", "size": 20}})
 
+    def test_preview_order_follows_stack(self):
+        from fcwm.config import model_to_raw, parse_profile, profile_to_model
+        prof = parse_profile("SO", {"grids": {"center": "2x1"},
+                                    "assign": {"B": "center:0", "C": "center:0", "A": "center:0"},
+                                    "stack_previews": {"center:1": {"mode": "stack", "source": "center:0"}},
+                                    "blocked": {"left:0": {"preview": "all", "source": "center:0"}}},
+                             self.cfg.monitors)
+        wins = [self.win(1, "EVE - A"), self.win(2, "EVE - B"), self.win(3, "EVE - C")]
+        plan = make_plan(self.cfg, prof, wins, self.mons)
+        sp = plan.stack_previews[0]
+        self.assertEqual(sp["order"], ["b", "c", "a"])                    # stack order, top first
+        self.assertEqual(sp["stack"], plan.placements[0].rect.as_list())   # members come from center:0
+        self.assertEqual(plan.blocked[0]["order"], ["b", "c", "a"])
+        raw = model_to_raw(self.cfg, profile_to_model(self.cfg, prof))
+        self.assertEqual(raw["stack_previews"], {"center:1": {"mode": "stack", "source": "center:0"}})
+        self.assertEqual(raw["blocked"], {"left:0": {"preview": "all", "source": "center:0"}})
+
+    def test_preview_source_validated(self):
+        from fcwm.config import ConfigError, parse_profile
+        with self.assertRaises(ConfigError):
+            parse_profile("X", {"stack_previews": {"center:0": {"mode": "all", "source": "nowhere:1"}}},
+                          self.cfg.monitors)
+
     def test_blocked_roundtrip(self):
         from fcwm.config import model_to_raw, parse_profile, profile_to_model
         prof = parse_profile("B", {"blocked": {"left:2": "Browser", "right:3": {"label": "RIFT", "match": "rift"}}},

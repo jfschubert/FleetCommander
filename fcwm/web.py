@@ -148,7 +148,10 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                         app.save_profile(data["name"], data["model"], data.get("old_name"))
                         if placer.profile == data.get("old_name") and data["name"] != data.get("old_name"):
                             placer.configure(profile=data["name"])
-                        placer.reload.set()   # re-register profile/stack shortcuts
+                        if placer.effective_profile() == data["name"]:
+                            placer.refresh()      # active layout: shortcuts and overlays (separators, previews)
+                        else:
+                            placer.reload.set()   # re-register profile/stack shortcuts
                         return self._json({"ok": True})
                     if self.path == "/api/profile/delete":
                         app.delete_profile(data["name"])

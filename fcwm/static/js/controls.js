@@ -3,7 +3,7 @@ $("cpSave").onclick = saveCellPop;
 function syncCellPop() {
   const pv = !!$("cpPreview").value;
   $("cpWinOpts").style.display = pv ? "none" : "grid";
-  $("cpShowWrap").style.display = pv ? "" : "none";
+  $("cpShowWrap").style.display = pv ? "grid" : "none";
   $("cpExcludeWrap").style.display = $("cpCatch").checked ? "" : "none";
 }
 $("cpPreview").onchange = syncCellPop;

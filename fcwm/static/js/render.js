@@ -236,10 +236,11 @@ function drawCanvas() {
   }
 
   // Badges: overflow order/max and stack hotkeys
-  const at = (r, dx, dy, cls, text, attrs) =>
-    `<span class="badge ${cls}" ${attrs} style="left:${(r[0] - minX) * s + dx}px;top:${(r[1] - minY) * s + dy}px">${esc(text)}</span>`;
+  // badge with a Lucide icon; only the text is escaped
+  const at = (r, dx, dy, cls, icon, text, attrs) =>
+    `<span class="badge ${cls}" ${attrs} style="left:${(r[0] - minX) * s + dx}px;top:${(r[1] - minY) * s + dy}px">${ic(icon)} ${esc(text)}</span>`;
   (plan.overflow || []).forEach((o, i) => {
-    html += at(o.rect, 4, 3, "of", `${ic("overflow")} ${o.order} · ${o.max ? "max " + o.max : "∞"}${o.count ? " · " + o.count : ""}`,
+    html += at(o.rect, 4, 3, "of", "overflow", `${o.order} · ${o.max ? "max " + o.max : "∞"}${o.count ? " · " + o.count : ""}`,
                `data-i="${i}" draggable="true" data-dnd="${esc(JSON.stringify({kind: "overflow", i}))}" title="${esc(t("dragCellType"))}"`);
   });
   for (const [k, keys] of Object.entries(model().stack_hotkeys || {})) {
@@ -247,14 +248,14 @@ function drawCanvas() {
     const lay = plan.layouts[mon];
     if (!lay) continue;
     const rect = sub === undefined ? lay.cells[+slot] : ((lay.subgrids || {})[slot] || {cells: []}).cells[+sub];
-    if (rect) html += at(rect, 4, Math.max(22, rect[3] * s - 40), "hk", `${ic("key")} ${keys}`, placeAttrs(mon, +slot, sub === undefined ? null : +sub) +
+    if (rect) html += at(rect, 4, Math.max(22, rect[3] * s - 40), "hk", "key", keys, placeAttrs(mon, +slot, sub === undefined ? null : +sub) +
                          ` draggable="true" data-dnd="${esc(JSON.stringify({kind: "hotkey", key: k}))}" title="${esc(t("dragCellType"))}"`);
   }
 
   for (const sp of plan.stack_previews || []) {
     html += box(sp.rect, "spstrip", "");
-    const label = `${ic("preview")} ${t(sp.mode === "all" ? "spvAllShort" : "spvStackShort")}`;
-    html += at(sp.stack, Math.max(4, sp.stack[2] * s - 110), 3, "sp", label, placeAttrs(sp.monitor, sp.slot, sp.sub) +
+    const label = t(sp.mode === "all" ? "spvAllShort" : "spvStackShort");
+    html += at(sp.stack, Math.max(4, sp.stack[2] * s - 110), 3, "sp", "preview", label, placeAttrs(sp.monitor, sp.slot, sp.sub) +
                ` draggable="true" data-dnd="${esc(JSON.stringify({kind: "stackpreview", key: sp.key}))}" title="${esc(t("dragCellType"))}"`);
   }
 

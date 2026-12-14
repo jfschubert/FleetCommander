@@ -270,7 +270,7 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
         plan.blocked.append({"monitor": b.monitor, "slot": b.slot, "sub": b.sub, "label": b.label,
                              "match": b.match, "preview": b.preview, "preview_show": b.preview_show,
                              "stack": b.stack, "catch_all": b.catch_all, "resize": b.resize,
-                             "exclude": b.exclude, "rect": rect.as_list(),
+                             "exclude": b.exclude, "source": b.source, "rect": rect.as_list(),
                              "window": wins[0].caption if wins else None,
                              "windows": [w.caption for w in wins]})
 
@@ -358,6 +358,22 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
                 add(char, *targets[n % len(targets)], auto=True, mark=False)
             plan.unplaced = []
 
+    def stack_at(key: str):
+        """Rect and characters (stack order, top first, lower case) of the cell "mon:slot[.sub]"."""
+        mon, _, slot_txt = key.partition(":")
+        if mon not in layouts:
+            return None, []
+        try:
+            main, sub = parse_slot(slot_txt)
+            rect = final(layouts[mon].rect(main, sub))
+        except (ValueError, IndexError):
+            return None, []
+        return rect, [p.char.casefold() for p in plan.placements if (p.monitor, p.slot, p.sub) == (mon, main, sub)]
+
+    # preview cells: tiles in the order of the chosen stack (otherwise alphabetical)
+    for d in plan.blocked:
+        d["order"] = stack_at(d["source"])[1] if d.get("preview") and d.get("source") else []
+
     # preview strips on stacks: strip along one edge of the cell
     for key, sp in profile.stack_previews.items():
         mon, _, slot_txt = key.partition(":")
@@ -375,8 +391,11 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
         else:
             w = max(60, round(cell.w * frac))
             strip = Rect(cell.x + cell.w - w if sp["edge"] == "right" else cell.x, cell.y, w, cell.h)
+        # members and order come from the chosen stack (default: the one under the strip)
+        src_rect, order = stack_at(sp.get("source") or key)
         plan.stack_previews.append({"key": key, "monitor": mon, "slot": main, "sub": sub, **sp,
-                                    "rect": strip.as_list(), "stack": cell.as_list()})
+                                    "rect": strip.as_list(), "stack": (src_rect or cell).as_list(),
+                                    "order": order})
 
     if profile.focus:
         fc = lookup.get(profile.focus.casefold())

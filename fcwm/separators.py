@@ -87,10 +87,14 @@ Item {
     Instantiator {
         model: root.lines
         delegate: Window {
-            flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.Tool
+            flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus | Qt.BypassWindowManagerHint
             x: modelData.line[0]; y: modelData.line[1]; width: modelData.line[2]; height: modelData.line[3]
             color: COLOR
             title: "fcwm-separator"
+            // Qt >= 6.12 makes a Window declared inside an Item transient for that item's window –
+            // the script has none, so Qt would never show it. BypassWindowManagerHint (not Qt.Tool,
+            // which KWin hides whenever the active window is another app) keeps it in the overlay layer.
+            transientParent: null
             // only if there is a window on both sides and nothing else covers the gap
             visible: root.lineVisible(modelData, root.rev)
         }

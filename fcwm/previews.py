@@ -41,15 +41,24 @@ Item {
     function same(a, b) {
         return Math.abs(a.x - b.x) < 3 && Math.abs(a.y - b.y) < 3 && Math.abs(a.width - b.width) < 3 && Math.abs(a.height - b.height) < 3;
     }
-    function clients(mode, stack, tick) {
+    // stack order from the layout (top first); clients outside of it follow alphabetically
+    function sorter(order) {
+        var rank = {};                       // order arrives as a Qt list: indexOf() would not match strings
+        for (var i = 0; i < order.length; i++) rank[String(order[i])] = i;
+        function pos(c) { var r = rank[c.toLowerCase()]; return r === undefined ? order.length : r; }
+        return function (a, b) {
+            var ca = charOf(a), cb = charOf(b);
+            return pos(ca) - pos(cb) || ca.localeCompare(cb);
+        };
+    }
+    function clients(mode, stack, stackOrder, tick) {
         var order = KWinComponents.Workspace.stackingOrder.filter(isEve);   // bottom -> top
         if (mode === "stack") {
             // only this stack: all members except the topmost visible one
             var members = order.filter(function (w) { return same(w.frameGeometry, {x: stack[0], y: stack[1], width: stack[2], height: stack[3]}); });
             var visible = members.filter(function (w) { return !w.minimized; });
             var top = visible.length ? visible[visible.length - 1] : null;
-            return members.filter(function (w) { return w !== top; })
-                          .sort(function (a, b) { return charOf(a).localeCompare(charOf(b)); });
+            return members.filter(function (w) { return w !== top; }).sort(sorter(stackOrder));
         }
         var out = order.filter(function (w, i) {
             if (mode !== "hidden") return true;
@@ -58,7 +67,7 @@ Item {
                 if (!order[j].minimized && same(order[j].frameGeometry, w.frameGeometry)) return true;
             return false;
         });
-        return out.sort(function (a, b) { return charOf(a).localeCompare(charOf(b)); });
+        return out.sort(sorter(stackOrder));
     }
     readonly property bool active: aw ? (isEve(aw) || extraIds.indexOf(aw.internalId.toString()) >= 0
                                          || aw.caption === "fcwm-preview") : false
@@ -69,7 +78,7 @@ Item {
         model: root.cells
         delegate: Window {
             id: win
-            readonly property var shown: root.clients(modelData.mode, modelData.stack, root.rev)
+            readonly property var shown: root.clients(modelData.mode, modelData.stack, modelData.order, root.rev)
             readonly property int n: shown.length
             // pick the column count so the tiles (16:9) get as large as possible
             readonly property int cols: {
@@ -83,10 +92,14 @@ Item {
                 return best;
             }
             readonly property int rowsN: Math.max(1, Math.ceil(n / cols))
-            flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.Tool
+            flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.BypassWindowManagerHint
             x: modelData.rect[0]; y: modelData.rect[1]; width: modelData.rect[2]; height: modelData.rect[3]
             color: "#121212"
             title: "fcwm-preview"
+            // Qt >= 6.12 makes a Window declared inside an Item transient for that item's window –
+            // the script has none, so Qt would never show it. BypassWindowManagerHint (not Qt.Tool,
+            // which KWin hides whenever the active window is another app) keeps it in the overlay layer.
+            transientParent: null
             // "always" like EVE-O Preview; "eve" only while an EVE client is active.
             // Bars on stacks disappear when there is nothing to show (they would otherwise cover the game).
             visible: (modelData.show === "always" || root.active) && (!modelData.strip || n > 0)
@@ -164,9 +177,9 @@ class PreviewOverlay:
         if plan is None or not self.available:
             return 0
         cells = [{"rect": b["rect"], "mode": b["preview"], "label": b["label"], "show": b.get("preview_show", "always"),
-                  "stack": None, "strip": False} for b in plan.blocked if b.get("preview")]
+                  "stack": None, "strip": False, "order": b.get("order", [])} for b in plan.blocked if b.get("preview")]
         cells += [{"rect": sp["rect"], "mode": sp["mode"], "label": "", "show": sp["show"],
-                   "stack": sp["stack"], "strip": True} for sp in plan.stack_previews]
+                   "stack": sp["stack"], "strip": True, "order": sp.get("order", [])} for sp in plan.stack_previews]
         if not cells:
             return 0
         colors = {c: v.get("color") for c, v in cfg.characters.items() if v.get("color")}

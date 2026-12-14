@@ -1,0 +1,88 @@
+# EVE Window Manager – example configuration
+# Copy to ~/.config/evewm/config.yaml (or config.yaml in the project folder).
+# JSON works too (same structure, .json file extension).
+
+settings:
+  backend: auto            # auto | kwin (Wayland + X11 unter Plasma) | x11 (wmctrl/xdotool)
+  language: de             # de | en – language of CLI/server messages (web UI: selector at top right)
+
+  # How EVE clients are detected. The group (?P<char>…) yields the character name.
+  match:
+    caption_regex: '^EVE - (?P<char>.+)$'
+    resource_class: '^steam_app_8500$'   # Steam/Proton EVE; leave empty for other launchers
+
+  gap: 0                   # Gap between grid cells in pixels
+
+  # Window decoration (title bar/frame). Only relevant for the x11 backend, which sets the
+  # client geometry – KWin sets the frame geometry, so nothing is subtracted there.
+  decoration: {top: 0, right: 0, bottom: 0, left: 0}
+
+  min_size: [1024, 768]    # Warn if a slot is smaller (EVE minimum)
+
+# Monitors get a freely chosen alias. Matched by connector name
+# (`evewm monitors` lists them) or by `index:` (0 = leftmost).
+monitors:
+  left:
+    output: DP-5           # portrait, 2160x3840
+    grid: 2x2              # columns x rows – slots row by row: 0 1 / 2 3
+    reserve: auto          # Panel deduction: auto = KWin work area, or manual:
+                           #   reserve: {top: 0, right: 0, bottom: 44, left: 0}
+  center:
+    output: DP-1           # landscape, 3840x2160, the taskbar is here
+    grid: 1x1
+    reserve: auto
+    padding: 0             # additional inner margin (number or {top:…, …})
+  right:
+    output: DP-4           # portrait, 2160x3840
+    grid: 2x2
+    reserve: auto
+
+default_profile: Solo-Mining
+
+profiles:
+  Solo-Mining:
+    description: Main gross in der Mitte, Miner links und rechts
+    assign:
+      # Short form  "character": "monitor:slot"
+      "Xondana Fulier": center:0
+      "Lady Forever":   left:0
+      "Relena Fulier":  left:1
+      "Mister Forever": right:0
+      "Athena Fulier":  right:1
+    fill: [left, right]    # further, unlisted clients go into free slots on these monitors
+    blocked:               # cells that are never filled with EVE clients
+      "right:3": {label: RIFT, match: "RIFT"}   # optional: place this window (title/class, regex) there
+      "left:3": Browser                          # just keep free
+    focus: Xondana Fulier  # activate this window at the end
+
+  Fleet-Fight:
+    description: FC in der Mitte, Alts gestapelt auf den Seiten
+    grids:                 # override the grid for this profile only
+      left: 1x3
+      right: 1x3
+    assign:
+      "Xondana Fulier": center:0
+      # Long form with span: slot 0 across 1 column x 2 rows
+      "Lady Forever": {monitor: left, slot: 0, span: [1, 2]}
+    fill: [left, right]
+    focus: Xondana Fulier
+
+  Multibox-Center:
+    description: Alles auf dem Hauptmonitor, Main doppelt so breit
+    grids:
+      center: {cols: 2, rows: 2, col_weights: [2, 1]}
+    assign:
+      "Xondana Fulier": {monitor: center, slot: 0, span: [1, 2]}
+    fill: [center, left, right]
+
+  Single-Monitor:
+    description: Nur ein Monitor – Main links, Alts rechts gestapelt
+    grids:
+      center: {cols: 2, rows: 1, col_weights: [2, 1]}
+    assign:
+      "Xondana Fulier": center:0
+      # Several characters on the same slot = stack (first entry is on top)
+      "Lady Forever": center:1
+      "Relena Fulier": center:1
+    fill: [center]         # stack further clients round-robin onto the center slots (default)
+    disabled_monitors: [left, right]   # do not use these monitors in this profile
