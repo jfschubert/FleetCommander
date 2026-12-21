@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fcwm"
-version = "0.2.0"
+version = "0.3.0"
 description = "EVE Online window manager for KDE Plasma (Wayland and X11): grid layouts, profiles, stacks, hotkeys, live previews"
 readme = "README.md"
 license = "GPL-3.0-or-later"

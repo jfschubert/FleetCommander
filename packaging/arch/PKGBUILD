@@ -1,7 +1,7 @@
 # Maintainer: Jan-Frederic Schubert <jfschubert@gmail.com>
 pkgname=fcwm
-pkgver=0.2.0
-pkgrel=2
+pkgver=0.3.0
+pkgrel=1
 pkgdesc="EVE Online window manager for KDE Plasma: grid layouts, profiles, stacks, hotkeys, live previews"
 arch=('any')
 url="https://github.com/jfschubert/FleetCommander"

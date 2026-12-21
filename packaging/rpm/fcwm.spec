@@ -1,7 +1,7 @@
 # FleetCommander (fcwm) – Fedora (40+) and openSUSE Tumbleweed.
 # Build with packaging/rpm/build-rpm.sh, which passes the version from pyproject.toml
 # as fcwm_version; the default below is used when building the spec directly.
-%{!?fcwm_version:%global fcwm_version 0.2.0}
+%{!?fcwm_version:%global fcwm_version 0.3.0}
 %{!?_userunitdir:%global _userunitdir %{_prefix}/lib/systemd/user}
 
 Name:           fcwm
@@ -133,5 +133,8 @@ fi
 %{_datadir}/icons/hicolor/scalable/apps/fcwm.svg
 
 %changelog
+* Mon Dec 21 2026 Jan-Frederic Schubert <jfschubert@gmail.com> - 0.3.0-1
+- Add Windows Client as Beta
+
 * Fri Oct 09 2026 Jan-Frederic Schubert <jfschubert@gmail.com> - 0.2.0-1
 - Initial RPM packaging
