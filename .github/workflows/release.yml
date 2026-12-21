@@ -177,7 +177,8 @@ jobs:
           arch=$(cd dist && ls ./*.pkg.tar.zst | head -n1 | sed 's|^\./||')
           deb=$(cd dist && ls ./*.deb | head -n1 | sed 's|^\./||')
           rpm=$(cd dist && ls ./*.rpm | head -n1 | sed 's|^\./||')
-          exe=$(cd dist && ls ./*.exe | head -n1 | sed 's|^\./||')
+          exe="fcwm-$VERSION-windows-x64.exe"
+          app="fcwm-app-$VERSION-windows-x64.exe"
           url="https://github.com/$REPO/releases/download/v$VERSION"
           cat > notes.md <<EOF
           ## Install
@@ -188,7 +189,8 @@ jobs:
           | Debian 13 / Ubuntu 25.04+ / KDE neon | download, then \`sudo apt install ./$deb\` |
           | Fedora 42+ | \`sudo dnf install $url/$rpm\` |
           | anything else | \`pipx install $url/fcwm-$VERSION-py3-none-any.whl\` |
-          | Windows 10/11 (preview: placement only) | download [$exe]($url/$exe), then \`fcwm init\` and \`fcwm web\` in a terminal |
+          | Windows 10/11, lean build (preview: placement only) | download [$exe]($url/$exe), then \`fcwm init\` and \`fcwm web\` in a terminal |
+          | Windows 10/11, with its own app window (preview; about 150–250 MB) | download [$app]($url/$app) and double-click it |
 
           Then, as your user: \`fcwm init\` and \`systemctl --user enable --now fcwm\`.
           Upgrading from an older version: \`fcwm restart\` after the install.
