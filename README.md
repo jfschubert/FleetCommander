@@ -81,6 +81,10 @@ On Linux with Wine (downloads Windows Python into a separate Wine prefix, `~/.ca
 packaging/windows/build-exe.sh                         # -> dist/fcwm.exe
 ```
 
+Two variants: `fcwm.exe` (lean, `fcwm app` opens the browser) and `fcwm-app.exe` (bundles PyQt6, opens its
+own window; much larger). For the app variant: `pip install PyQt6-WebEngine`, then
+`.venv\Scripts\python -m PyInstaller --noconfirm packaging\windows\fcwm-app.spec` -> `dist\fcwm-app.exe`.
+
 Then on Windows: `fcwm.exe init`, `fcwm.exe web` and open http://127.0.0.1:8765/. Set the EVE
 clients to windowed or fixed-window mode. The exe is unsigned, so SmartScreen warns on first start.
 More: [Windows](https://jfschubert.github.io/FleetCommander/docs/windows/).

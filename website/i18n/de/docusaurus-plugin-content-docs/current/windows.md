@@ -45,6 +45,18 @@ py -m venv .venv
 `.venv\Scripts\python` direkt aufzurufen umgeht das Aktivieren der venv, das die Standard-
 Ausführungsrichtlinie von PowerShell blockiert. Später aktualisieren: `git pull` und Schritt 3 wiederholen.
 
+### Zwei Varianten {#two-variants}
+
+- `fcwm.exe` ist die schlanke Variante. Die Web-UI läuft im Browser, und `fcwm app` öffnet ebenfalls den Browser.
+- `fcwm-app.exe` enthält zusätzlich PyQt6, sodass `fcwm app` (und ein Doppelklick auf die exe) ein eigenes
+  Fenster öffnet. Sie ist deutlich größer (grob 150–250 MB). Vorher `pip install PyQt6-WebEngine` ausführen, dann:
+
+  ```powershell
+  .venv\Scripts\python -m PyInstaller --noconfirm packaging\windows\fcwm-app.spec   # -> dist\fcwm-app.exe
+  ```
+
+Das Wine-Skript unten baut nur `fcwm.exe`.
+
 ### Unter Linux mit Wine {#on-linux-with-wine}
 
 ```bash

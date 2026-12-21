@@ -128,6 +128,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Build fcwm.exe
         run: pyinstaller --noconfirm packaging/windows/fcwm.spec
+      - name: Build fcwm-app.exe (with PyQt6)
+        run: |
+          pip install PyQt6-WebEngine
+          pyinstaller --noconfirm packaging/windows/fcwm-app.spec
       - name: Smoke test on the runner's desktop
         # runs the Win32 code for real: monitors, window list, a dry-run layout
         run: |
@@ -147,6 +151,7 @@ jobs:
         run: |
           New-Item -ItemType Directory out | Out-Null
           Copy-Item dist\fcwm.exe "out\fcwm-${{ needs.check.outputs.version }}-windows-x64.exe"
+          Copy-Item dist\fcwm-app.exe "out\fcwm-app-${{ needs.check.outputs.version }}-windows-x64.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: windows

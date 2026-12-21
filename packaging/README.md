@@ -97,6 +97,14 @@ pip install pyyaml pyinstaller
 pyinstaller --noconfirm packaging/windows/fcwm.spec     # -> dist\fcwm.exe
 ```
 
+`windows/fcwm-app.spec` builds the second variant, `fcwm-app.exe`, with PyQt6-WebEngine bundled
+(`fcwm app` opens its own window; no browser needed). It is much larger. Run it on Windows after
+`pip install PyQt6-WebEngine`:
+
+```powershell
+pyinstaller --noconfirm packaging/windows/fcwm-app.spec  # -> dist\fcwm-app.exe
+```
+
 On Linux, `packaging/windows/build-exe.sh` does the same under Wine (Windows Python in its own
 prefix, `~/.cache/fcwm/wine`; override with `WINEPREFIX`/`PYTHON_VERSION`).
 
