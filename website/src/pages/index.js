@@ -41,8 +41,8 @@ function Hero() {
           <p className={styles.claim}><Translate id="home.claim">Every client in its place.</Translate></p>
           <p className={styles.lead}>
             <Translate id="home.lead">
-              A grid window manager for EVE Online multiboxing on KDE Plasma – Wayland and X11. Profiles,
-              stacks, hotkeys and a drag &amp; drop editor in your browser.
+              A grid window manager for EVE Online multiboxing on KDE Plasma – Wayland and X11, now also available
+              for Windows 10/11 as a beta. Profiles, stacks, hotkeys and a drag &amp; drop editor in your browser.
             </Translate>
           </p>
           <div className={styles.buttons}>
