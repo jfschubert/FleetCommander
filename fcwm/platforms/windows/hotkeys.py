@@ -57,11 +57,13 @@ def parse_keys(text: str) -> tuple[int, int]:
     return mods, vk
 
 
-def plan_cycle(order: list, active_id, rect, eve, groups: list):
+def plan_cycle(order: list, active_id, rect, eve, groups: list, sequence=None):
     """Which window to bring up next, and which ones to minimize.
 
     `order`: (window id, frame rect, is_eve) from the bottom to the top of the stacking order.
-    Returns (next id, ids to minimize), or None when no window fits."""
+    `sequence`: the cycle order of the previous press. The stacking order changes with every
+    activation, so the cycle keeps its own fixed order; it is reset when the members change.
+    Returns (next id, ids to minimize, sequence), or None when no window fits."""
     group = next((g for g in groups if active_id in g), None)
     if group:
         members = [wid for wid, _, _ in order if wid in group]
@@ -70,10 +72,14 @@ def plan_cycle(order: list, active_id, rect, eve, groups: list):
                    if (eve is None or e == eve) and rect is not None and same_rect(r, rect)]
     if not members:
         return None
-    if not group:
-        return members[0], []
-    nxt = next((m for m in members if m != active_id), members[0])
-    return nxt, [m for m in members if m != nxt]
+    if sequence and set(sequence) == set(members):
+        members = list(sequence)
+    if active_id in members and len(members) > 1:
+        nxt = members[(members.index(active_id) + 1) % len(members)]
+    else:
+        nxt = members[0]
+    minimize = [m for m in members if m != nxt] if group else []
+    return nxt, minimize, members
 
 
 # -- Win32 ------------------------------------------------------------------------------------
@@ -101,6 +107,7 @@ class HotkeyListener:
     def __init__(self, backend, control, stop: threading.Event):
         self.backend, self.control, self.stop = backend, control, stop
         self._bound: dict[int, dict] = {}
+        self._sequence: dict[str, list] = {}     # keys -> cycle order of the last presses
 
     def run(self) -> None:
         s = _user32()
@@ -155,8 +162,9 @@ class HotkeyListener:
     def _cycle(self, action: str, h: dict) -> None:
         from .backend import Win32Backend, hwnd_of, window_id
         ctl = self.control.consts()
-        cap = re.compile(ctl["caption"])
-        cls = re.compile(ctl["cls"]) if ctl.get("cls") else None
+        # the Python patterns from the configuration: consts() holds the JavaScript form for KWin
+        cap = self.control.app.cfg.caption_re
+        cls = self.control.app.cfg.class_re
 
         def is_eve(win) -> bool:
             return bool(cap.search(win.caption)) and (cls is None or bool(cls.search(win.resource_class or "")))
@@ -173,10 +181,12 @@ class HotkeyListener:
         else:
             rect, eve = h["rect"], None
         order = [(x.id, x.geometry.as_list(), is_eve(x)) for x in wins]
-        plan = plan_cycle(order, active_id, rect, eve, ctl.get("minimize_groups") or [])
+        groups = ctl.get("minimize_groups") or []
+        plan = plan_cycle(order, active_id, rect, eve, groups, self._sequence.get(h["keys"]))
         if plan is None:
             return
-        nxt, minimize = plan
+        nxt, minimize, self._sequence[h["keys"]] = plan
+        log.info("Stack key %s: active=%s next=%s minimize=%s", h.get("keys"), active_id, nxt, minimize)
         Win32Backend._activate(hwnd_of(nxt))
         for wid in minimize:
             a.ShowWindow(hwnd_of(wid), SW_MINIMIZE)

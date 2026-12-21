@@ -127,13 +127,26 @@ class WindowsLogicTest(unittest.TestCase):
         # bottom to top; a, b, c stacked on the same rectangle, d elsewhere
         order = [("a", r, True), ("d", [500, 0, 100, 100], True), ("b", r, True), ("c", r, True)]
         # without minimizing: the bottom-most member comes up
-        self.assertEqual(plan_cycle(order, "x", r, True, []), ("a", []))
+        self.assertEqual(plan_cycle(order, "x", r, True, [])[:2], ("a", []))
         # with a minimize group: the next member comes up, the others are minimized
         groups = [["a", "b", "c"]]
-        self.assertEqual(plan_cycle(order, "a", None, None, groups), ("b", ["a", "c"]))
-        self.assertEqual(plan_cycle(order, "c", None, None, groups), ("a", ["b", "c"]))
+        self.assertEqual(plan_cycle(order, "a", None, None, groups)[:2], ("b", ["a", "c"]))
+        self.assertEqual(plan_cycle(order, "c", None, None, groups)[:2], ("a", ["b", "c"]))
         # nothing on that rectangle
         self.assertIsNone(plan_cycle(order, "x", [9, 9, 9, 9], None, []))
+
+    def test_stack_cycle_keeps_its_order(self):
+        from fcwm.platforms.windows.hotkeys import plan_cycle
+        groups = [["a", "b", "c", "d"]]
+        stack = ["a", "b", "c", "d"]          # bottom -> top; minimized windows keep their place
+        active, seq, seen = "d", None, []
+        for _ in range(8):
+            order = [(w, [0, 0, 1, 1], True) for w in stack]
+            nxt, _, seq = plan_cycle(order, active, None, None, groups, seq)
+            seen.append(nxt)
+            stack = [w for w in stack if w != nxt] + [nxt]   # activation raises the window
+            active = nxt
+        self.assertEqual(seen, ["a", "b", "c", "d", "a", "b", "c", "d"])
 
     def test_default_class_matches_eve(self):
         import re

@@ -198,6 +198,8 @@ class PreviewOverlay:
         self._ready = threading.Event()
         self._proc_ref = None               # keeps the WNDPROC callback alive
         self._sig: tuple = ()
+        self._iconic: frozenset = frozenset()
+        self._sizes: dict[int, tuple[int, int]] = {}   # client handle -> last restored size
 
     # -- Overlay protocol (called from the listener / web threads) ------------------------
     def show(self, cfg, plan) -> int:
@@ -364,6 +366,7 @@ class PreviewOverlay:
             return
         clients = self._clients(spec)
         self._sig = tuple(sorted(src for _, src in clients))
+        self._iconic = self._minimized(clients)
         s, a = _dll(), w.api()
         hinst = s.GetModuleHandleW(None)
         for cell in spec["cells"]:
@@ -386,7 +389,7 @@ class PreviewOverlay:
                 props.dwFlags = DWM_TNP_RECTDESTINATION | DWM_TNP_OPACITY | DWM_TNP_VISIBLE
                 # keep the client's aspect ratio: fit into the tile above the name strip, centered
                 box_w, box_h = tw - 4, th - LABEL_H - 2
-                fx, fy, fw, fh = fit_rect(win.geometry.w, win.geometry.h, box_w, box_h)
+                fx, fy, fw, fh = fit_rect(*self._size_of(src, win), box_w, box_h)
                 left, top = tx + 2 + fx, ty + 2 + fy
                 props.rcDestination = wt.RECT(left, top, left + fw, top + fh)
                 props.opacity, props.fVisible = 255, True
@@ -404,9 +407,29 @@ class PreviewOverlay:
             spec = self._spec
         if spec is None or not self._areas:
             return
-        current = tuple(sorted(src for _, src in self._clients(spec)))
-        if current != self._sig:
+        clients = self._clients(spec)
+        # clients appearing or disappearing: rebuild the tiles (destroying the windows flickers)
+        if tuple(sorted(src for _, src in clients)) != self._sig:
             self._rebuild()
+            return
+        # minimized or restored: only repaint, the tile shows "(min)" and keeps its last size
+        iconic = self._minimized(clients)
+        if iconic != self._iconic:
+            self._iconic = iconic
+            for hwnd in list(self._areas):
+                _dll().InvalidateRect(hwnd, None, True)
+
+    @staticmethod
+    def _minimized(clients) -> frozenset:
+        a = w.api()
+        return frozenset(src for _, src in clients if a.IsIconic(src))
+
+    def _size_of(self, src, win) -> tuple[int, int]:
+        """Size for the aspect ratio. A minimized window reports a tiny rectangle, so use the last
+        size it had while it was restored (16:9 if it was never restored in this session)."""
+        if not w.api().IsIconic(src):
+            self._sizes[src] = (win.geometry.w, win.geometry.h)
+        return self._sizes.get(src, (16, 9))
 
     def _destroy_all(self) -> None:
         s = _dll()
