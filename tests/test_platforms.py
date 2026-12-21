@@ -111,6 +111,30 @@ class WindowsLogicTest(unittest.TestCase):
         # 16:9 into a square: letterboxed, centered
         self.assertEqual(fit_rect(1600, 900, 400, 400), (0, 87, 400, 225))
 
+    def test_hotkey_parsing(self):
+        from fcwm.platforms.windows.hotkeys import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, parse_keys
+        self.assertEqual(parse_keys("Ctrl+Alt+Shift+I"), (MOD_CONTROL | MOD_ALT | MOD_SHIFT, ord("I")))
+        self.assertEqual(parse_keys("Meta+1"), (MOD_WIN, ord("1")))
+        self.assertEqual(parse_keys("Meta+Ctrl+Right"), (MOD_WIN | MOD_CONTROL, 0x27))
+        self.assertEqual(parse_keys("F12"), (0, 0x7B))
+        for bad in ("", "Hyper+A", "Ctrl+Nonsense"):
+            with self.assertRaises(ValueError):
+                parse_keys(bad)
+
+    def test_stack_cycle(self):
+        from fcwm.platforms.windows.hotkeys import plan_cycle
+        r = [0, 0, 100, 100]
+        # bottom to top; a, b, c stacked on the same rectangle, d elsewhere
+        order = [("a", r, True), ("d", [500, 0, 100, 100], True), ("b", r, True), ("c", r, True)]
+        # without minimizing: the bottom-most member comes up
+        self.assertEqual(plan_cycle(order, "x", r, True, []), ("a", []))
+        # with a minimize group: the next member comes up, the others are minimized
+        groups = [["a", "b", "c"]]
+        self.assertEqual(plan_cycle(order, "a", None, None, groups), ("b", ["a", "c"]))
+        self.assertEqual(plan_cycle(order, "c", None, None, groups), ("a", ["b", "c"]))
+        # nothing on that rectangle
+        self.assertIsNone(plan_cycle(order, "x", [9, 9, 9, 9], None, []))
+
     def test_default_class_matches_eve(self):
         import re
         from fcwm.platforms.windows import WindowsPlatform

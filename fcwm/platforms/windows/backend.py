@@ -129,6 +129,16 @@ def _window(hwnd) -> Window:
 class Win32Backend(Backend):
     name = "win32"
     sets_frame_geometry = True      # we place the visible frame (see outer_rect)
+    listener_features = ("hotkeys",)
+
+    def listen(self, on_event, stop, interval: float = 2.0, control=None) -> None:
+        """Polling of the windows (base class) plus, with a control object, the global hotkeys."""
+        if control is not None:
+            import threading
+            from .hotkeys import HotkeyListener
+            threading.Thread(target=HotkeyListener(self, control, stop).run,
+                             name="fcwm-hotkeys", daemon=True).start()
+        super().listen(on_event, stop, interval, control)
 
     def list_windows(self) -> list[Window]:
         a, found = w.api(), []

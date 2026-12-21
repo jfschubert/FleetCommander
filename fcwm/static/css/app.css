@@ -41,6 +41,8 @@ header { display: flex; align-items: center; gap: 16px; padding: 0 14px; height:
          background: rgba(12,12,12,.94); border-bottom: 1px solid var(--win-line); }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--bright); white-space: nowrap; font-weight: 700; }
 .brand svg, .brand img { width: 20px; height: 20px; color: var(--blue); }
+.beta-tag { margin-left: 6px; padding: 1px 6px; border: 1px solid var(--blue); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--blue); }
+.beta-tag[hidden] { display: none; }
 .status { color: var(--text); font-size: 12px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status b { color: var(--bright); font-weight: 400; }
 .status .g { color: var(--ok); }
