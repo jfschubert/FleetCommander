@@ -81,6 +81,36 @@ class WindowsLogicTest(unittest.TestCase):
             left, top, right, bottom = -1920, 0, 0, 1040
         self.assertEqual(rect_of(R), Rect(-1920, 0, 1920, 1040))
 
+    def test_preview_layout(self):
+        from fcwm.platforms.windows.previews import hex_to_bgr, share_slice, sort_clients, tile_rects
+        # 4 tiles on a 1000x600 area: 2x2, all inside the area, no overlaps
+        rects = tile_rects(4, 1000, 600)
+        self.assertEqual(len(rects), 4)
+        self.assertEqual(len({(x, y) for x, y, _, _ in rects}), 4)
+        for x, y, tw, th in rects:
+            self.assertTrue(0 <= x and x + tw <= 1000 and 0 <= y and y + th <= 600)
+        self.assertEqual(tile_rects(0, 1000, 600), [])
+        self.assertEqual(len(tile_rects(3, 1000, 600, columns=3)), 3)
+        self.assertEqual(share_slice(list("abcd"), [2, 2]), list("cd"))
+        self.assertEqual(share_slice(list("abcd"), None), list("abcd"))
+        # colors: #rrggbb -> COLORREF 0x00bbggrr
+        self.assertEqual(hex_to_bgr("#ff8000"), 0x0080FF)
+        self.assertIsNone(hex_to_bgr("red"))
+        # order first (lowercase names), then alphabetical
+        named = [("Zed", 1), ("Amy", 2), ("bob", 3)]
+        self.assertEqual(sort_clients(named, ["bob", "zed"]), [3, 1, 2])
+        from fcwm.platforms.windows.previews import same_rect
+        self.assertTrue(same_rect([10, 20, 300, 400], [11, 19, 301, 400]))
+        self.assertFalse(same_rect([10, 20, 300, 400], [10, 20, 300, 410]))
+        from fcwm.platforms.windows.previews import fit_rect
+        # 3149x2112 client into a 691x2000 box: full width, height from the ratio, centered vertically
+        x, y, w, h = fit_rect(3149, 2112, 691, 2000)
+        self.assertEqual((x, w), (0, 691))
+        self.assertAlmostEqual(w / h, 3149 / 2112, delta=0.01)
+        self.assertEqual(y, (2000 - h) // 2)
+        # 16:9 into a square: letterboxed, centered
+        self.assertEqual(fit_rect(1600, 900, 400, 400), (0, 87, 400, 225))
+
     def test_default_class_matches_eve(self):
         import re
         from fcwm.platforms.windows import WindowsPlatform

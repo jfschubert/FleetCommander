@@ -126,7 +126,7 @@ class AutoPlacer:
         self._seen = {w.id: c for c, w in clients.items()}
         self._thread = threading.Thread(target=self._run, name="fcwm-listener", daemon=True)
         self._thread.start()
-        if self.overlay and self.effective_profile():
+        if (self.overlay or self.previews) and self.effective_profile():
             try:   # show lines/preview for the active layout (clients are usually already in the right place)
                 self.update_separators(self.app.plan(self.effective_profile()))
                 self.update_previews()
@@ -229,7 +229,7 @@ class AutoPlacer:
         (separators, preview) for the active layout – without moving windows."""
         self.reload.set()
         profile = self.effective_profile()
-        if self.overlay and profile:
+        if (self.overlay or self.previews) and profile:
             try:
                 self.update_separators(self.app.plan(profile))
                 self.update_previews()
@@ -346,6 +346,7 @@ class AutoPlacer:
                 if moves or extra:
                     self.app.backend.apply(moves + extra, raise_ids=plan.raise_order(ids))
                     self.update_separators(plan)
+                    self.update_previews()
                     if self.lock and moves:
                         self.locks.update({p.window.id: p.rect.as_list() for p in moves})
                         self.reload.set()
