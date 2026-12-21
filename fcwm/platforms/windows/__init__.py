@@ -1,7 +1,7 @@
 """Windows 10/11: Win32 window backend and monitor detection (ctypes, no extra dependencies).
 
-Not there yet (the Platform defaults apply, the web UI hides them): hotkeys, locking, overlays
-(separators, previews), title bars and an autostart service.
+Beta: client previews (DWM thumbnails, see previews.py). Not there yet (the Platform defaults apply,
+the web UI hides them): hotkeys, locking, separator lines, title bars and an autostart service.
 """
 from __future__ import annotations
 
@@ -33,3 +33,7 @@ class WindowsPlatform(Platform):
     def primary_output(self, max_age: float = 30.0) -> str | None:
         from .monitors import list_monitors
         return next((m.name for m in list_monitors() if m.primary), None)
+
+    def overlays(self, backend):
+        from .previews import PreviewOverlay
+        return None, PreviewOverlay()
