@@ -81,6 +81,7 @@ class WindowsLogicTest(unittest.TestCase):
             left, top, right, bottom = -1920, 0, 0, 1040
         self.assertEqual(rect_of(R), Rect(-1920, 0, 1920, 1040))
 
+    @unittest.skipUnless(sys.platform == "win32", "imports the Win32 modules (ctypes.WINFUNCTYPE)")
     def test_preview_layout(self):
         from fcwm.platforms.windows.previews import hex_to_bgr, share_slice, sort_clients, tile_rects
         # 4 tiles on a 1000x600 area: 2x2, all inside the area, no overlaps
@@ -111,6 +112,7 @@ class WindowsLogicTest(unittest.TestCase):
         # 16:9 into a square: letterboxed, centered
         self.assertEqual(fit_rect(1600, 900, 400, 400), (0, 87, 400, 225))
 
+    @unittest.skipUnless(sys.platform == "win32", "imports the Win32 modules (ctypes.WINFUNCTYPE)")
     def test_hotkey_parsing(self):
         from fcwm.platforms.windows.hotkeys import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, parse_keys
         self.assertEqual(parse_keys("Ctrl+Alt+Shift+I"), (MOD_CONTROL | MOD_ALT | MOD_SHIFT, ord("I")))
@@ -121,6 +123,7 @@ class WindowsLogicTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_keys(bad)
 
+    @unittest.skipUnless(sys.platform == "win32", "imports the Win32 modules (ctypes.WINFUNCTYPE)")
     def test_stack_cycle(self):
         from fcwm.platforms.windows.hotkeys import plan_cycle
         r = [0, 0, 100, 100]
@@ -135,6 +138,7 @@ class WindowsLogicTest(unittest.TestCase):
         # nothing on that rectangle
         self.assertIsNone(plan_cycle(order, "x", [9, 9, 9, 9], None, []))
 
+    @unittest.skipUnless(sys.platform == "win32", "imports the Win32 modules (ctypes.WINFUNCTYPE)")
     def test_stack_cycle_keeps_its_order(self):
         from fcwm.platforms.windows.hotkeys import plan_cycle
         groups = [["a", "b", "c", "d"]]
