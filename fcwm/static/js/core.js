@@ -44,6 +44,7 @@ async function load(keep = true) {
   try {
     const first = !state;
     state = await api("/api/state");
+    $("betaTag").hidden = !(state.platform && state.platform.beta);
     const keys = [...Object.keys(state.models), ...Object.keys(drafts).filter(k => !state.models[k])];
     if (!keep || !cur || !keys.includes(cur)) cur = state.default_profile || keys[0] || null;
     if (!cur) newProfile();

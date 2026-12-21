@@ -27,6 +27,7 @@ class Overlay(Protocol):
 
 class Platform(ABC):
     name = "base"
+    beta = False                                 # shown as "Beta" in the web UI
     backend_names: tuple[str, ...] = ("auto",)   # choices for settings.backend / --backend
     log_hint = ""                                # where to look when the service does not start
     eve_class_regex = ""                         # window class of EVE clients for `fcwm init`

@@ -84,6 +84,7 @@ def serve(app: App, host: str = "127.0.0.1", port: int = 8765) -> None:
                                       "web": app.cfg.web, "web_active": {"host": host, "port": port},
                                       "titlebar_available": app.platform.titlebar_available()}
                     st["events"] = placer.history
+                    st["platform"] = {"name": app.platform.name, "beta": app.platform.beta}
                     st["debug"] = diagnostics.info(app, placer, host, port)
                     self._json(st)
                 except Exception as e:  # noqa: BLE001

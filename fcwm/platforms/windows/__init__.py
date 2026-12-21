@@ -14,6 +14,7 @@ from . import api
 
 class WindowsPlatform(Platform):
     name = "windows"
+    beta = True
     backend_names = ("auto", "win32")
     eve_class_regex = r"^exefile\.exe$"
 
