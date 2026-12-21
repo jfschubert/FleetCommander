@@ -21,7 +21,7 @@ Kategorie wie EVE-O Preview). Getestet mit Plasma 6.8 / KWin 6.8 (Wayland).
 - **Fensterzonen**: Felder für Browser, RIFT, Editor … frei halten – passende Fenster dort stapeln oder
   jedes neu geöffnete Fenster in einem Feld auffangen
 - **Globale Kurzbefehle** zum Layout-Wechsel und Stapel-Durchschalten, Fenster **fixieren**
-- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin (ohne Bildschirmaufnahme):
+- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin (ohne Bildschirmaufnahme; Windows: Beta mit DWM-Miniaturansichten):
   immer im Vordergrund, Kacheln in derselben Reihenfolge wie der Stapel
 - Ausgeblendete **Titelleisten** und **Trennlinien** zwischen Clients
 - **Web-UI** mit Drag-&-Drop-Profil-Editor (Deutsch / Englisch)
@@ -51,8 +51,9 @@ Abhängigkeiten, Aktualisieren und Deinstallieren: [Installation](https://jfschu
 
 ## Windows (Vorschau)
 
-Die Windows-Version platziert und stapelt Fenster und erkennt Monitore; Kurzbefehle, Fixieren,
-Vorschau, Trennlinien, Titelleisten und Autostart fehlen noch. `fcwm.exe` selbst bauen:
+Die Windows-Version platziert und stapelt Fenster und erkennt Monitore. Zwei Funktionen sind Beta: globale
+Kurzbefehle (Profile, nächstes/vorheriges Profil, Stapel durchschalten) und Live-Vorschauen (DWM-Miniaturansichten).
+Fixieren, Trennlinien, Titelleisten und Autostart fehlen noch. `fcwm.exe` selbst bauen:
 
 Unter Windows 10/11, in PowerShell:
 

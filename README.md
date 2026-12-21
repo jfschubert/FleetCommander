@@ -21,8 +21,8 @@ EVE-O Preview). Tested with Plasma 6.8 / KWin 6.8 (Wayland).
 - **Window zones**: keep slots free for a browser, RIFT, an editor … – stack matching windows there or
   catch every newly opened window in one slot
 - **Global hotkeys** for switching layouts and cycling stacks, **lock** windows in place
-- **Live previews** *(experimental)* like EVE-O Preview, rendered by KWin (no screen capture): always on
-  top, tiles in the same order as the stack
+- **Live previews** *(experimental)* like EVE-O Preview, rendered by KWin (no screen capture; Windows: beta
+  with DWM thumbnails): always on top, tiles in the same order as the stack
 - Hidden **title bars** and **separator lines** between clients
 - **Web UI** with a drag & drop profile editor (English / German)
 
@@ -50,8 +50,9 @@ Dependencies, updating and uninstalling: [Installation](https://jfschubert.githu
 
 ## Windows (preview)
 
-The Windows version places windows, stacks and detects monitors; hotkeys, lock, previews, separator
-lines, title bars and autostart are not there yet. Build `fcwm.exe` yourself:
+The Windows version places windows and stacks and detects monitors. Two features are in beta: global
+hotkeys (profiles, next/previous profile, stack cycling) and live previews (DWM thumbnails). Locking,
+separator lines, title bars and autostart are not there yet. Build `fcwm.exe` yourself:
 
 On Windows 10/11, in PowerShell:
 

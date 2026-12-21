@@ -17,7 +17,8 @@ Rückmeldungen über [GitHub-Issues](https://github.com/jfschubert/FleetCommande
 fcwm kann Live-Bilder deiner Clients zeigen, wie EVE-O Preview. Gerendert werden sie von KWin selbst
 (`WindowThumbnail`) – ohne Bildschirmaufnahme – und nur, solange `fcwm web` / `fcwm watch` läuft.
 Vorschaufenster liegen über anderen Fenstern und nehmen nie den Fokus. Vorschauen brauchen KWin; mit dem
-X11-Backend und unter Windows gibt es sie noch nicht.
+X11-Backend gibt es sie nicht. Unter Windows gibt es eine Beta mit DWM-Miniaturansichten (siehe
+[Windows](windows.md#beta-features)), ohne Stapel-Leisten und ohne `show: eve`.
 
 ## Vorschau-Felder {#preview-slots}
 

@@ -20,7 +20,7 @@ into which slot. You control it from the CLI, a global hotkey or the built-in we
 - **Window zones**: keep slots free for other programs (browser, RIFT, editor …), stack matching windows there
   or catch every newly opened window in one slot.
 - **Live previews** *(experimental)* like EVE-O Preview, rendered by KWin itself (no screen capture), always
-  on top and in the same order as the stack.
+  on top and in the same order as the stack. On Windows, previews are a beta with DWM thumbnails.
 - **Lock**, hidden **title bars** and **separator lines** between clients.
 - **Web UI** with a drag & drop profile editor, available in English and German.
 

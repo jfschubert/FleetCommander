@@ -1,7 +1,8 @@
 """Windows 10/11: Win32 window backend and monitor detection (ctypes, no extra dependencies).
 
-Beta: client previews (DWM thumbnails, see previews.py). Not there yet (the Platform defaults apply,
-the web UI hides them): hotkeys, locking, separator lines, title bars and an autostart service.
+Beta: global hotkeys (hotkeys.py) and client previews (DWM thumbnails, see previews.py). Not there yet
+(the Platform defaults apply, the web UI hides them): locking, separator lines, title bars and an autostart
+service.
 """
 from __future__ import annotations
 

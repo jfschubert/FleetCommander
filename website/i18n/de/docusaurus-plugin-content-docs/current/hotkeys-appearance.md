@@ -6,7 +6,8 @@ title: Kurzbefehle, Fixieren, Titelleisten
 # Kurzbefehle, Fixieren, Titelleisten, Trennlinien
 
 Alles in der Web-UI einstellbar (meist auf der Seite **Einstellungen**). Benötigt KWin (Plasma) und läuft,
-solange `fcwm web` oder `fcwm watch` aktiv ist – ausser den Titelleisten, die auch ohne fcwm wirken.
+solange `fcwm web` oder `fcwm watch` aktiv ist – ausser den Titelleisten, die auch ohne fcwm wirken. Unter Windows gibt es nur die Kurzbefehle (Beta), siehe
+[Windows](windows.md#beta-features).
 
 ![Die Einstellungen-Seite](/img/screenshots/settings-de.png)
 

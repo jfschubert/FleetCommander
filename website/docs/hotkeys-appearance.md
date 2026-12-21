@@ -6,7 +6,8 @@ title: Hotkeys, lock, title bars
 # Hotkeys, lock, title bars, separators
 
 All of this is configurable in the web UI (mostly on the **Settings** page). It requires KWin (Plasma) and
-works while `fcwm web` or `fcwm watch` runs – except title bars, which keep working without fcwm.
+works while `fcwm web` or `fcwm watch` runs – except title bars, which keep working without fcwm. On Windows only the hotkeys (beta) are available, see
+[Windows](windows.md#beta-features).
 
 ![The Settings page](/img/screenshots/settings-en.png)
 

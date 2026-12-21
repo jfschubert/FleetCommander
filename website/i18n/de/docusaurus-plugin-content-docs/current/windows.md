@@ -9,7 +9,8 @@ sidebar_label: Windows (Vorschau)
 :::warning Vorschau
 
 Die Windows-Version ist neu und auf echten Rechnern erst wenig getestet. Sie ordnet Fenster an, stapelt und
-aktiviert sie und erkennt Monitore; der Rest fehlt noch (siehe [Grenzen](#limitations)). Rückmeldungen über
+aktiviert sie, erkennt Monitore und hat zwei Beta-Funktionen: globale Kurzbefehle und Live-Vorschauen.
+Fixieren, Trennlinien, Titelleisten und Autostart fehlen noch (siehe [Grenzen](#limitations)). Rückmeldungen über
 [GitHub-Issues](https://github.com/jfschubert/FleetCommander/issues) sind willkommen – bitte mit der
 Ausgabe von `fcwm.exe monitors` und `fcwm.exe windows`.
 
@@ -88,6 +89,21 @@ kurz und hängt sie als `fcwm-<version>-windows-x64.exe` an das Release.
 Die exe ist nicht signiert, SmartScreen warnt deshalb beim ersten Start (*Weitere Informationen → Trotzdem
 ausführen*).
 
+## Kurzbefehle und Vorschauen (Beta) {#beta-features}
+
+**Globale Kurzbefehle** funktionieren, solange `fcwm web` oder `fcwm watch` läuft. Sie werden in der Web-UI
+festgelegt, in derselben Schreibweise wie unter Linux (`Meta+1`, `Ctrl+Alt+Shift+I`; `Meta` ist die Windows-Taste).
+Sie wechseln das Profil, springen zum nächsten oder vorherigen Profil und schalten die Fenster eines Stapels
+durch. Mit der Profil-Option `minimize_stacked` werden die Clients eines Stapels unter dem obersten minimiert.
+
+**Live-Vorschauen** zeigen die Clients deiner Vorschau-Felder als Miniaturbilder, die Windows selbst (DWM)
+rendert – ohne Bildschirmaufnahme. Ein Klick auf eine Miniatur aktiviert den Client. Die Konfiguration ist wie
+unter Linux (siehe [Vorschauen](previews.md)), mit diesen Lücken:
+
+- noch keine Vorschau-Leisten auf Stapeln,
+- `show: eve` ist nicht umgesetzt – die Vorschaubereiche sind immer sichtbar,
+- minimierte Clients behalten ihr letztes Bild und bekommen noch kein Namensschild.
+
 ## Unterschiede zu Linux {#differences-from-linux}
 
 | | Windows |
@@ -105,8 +121,9 @@ ausführen*).
 
 Unter Windows fehlen noch:
 
-- globale Kurzbefehle und das Fixieren von Fenstern,
-- Trennlinien, Vorschauen und ausgeblendete Titelleisten,
+- das Fixieren von Fenstern,
+- Trennlinien und ausgeblendete Titelleisten,
+- Vorschau-Leisten auf Stapeln und `show: eve` für Vorschauen,
 - Autostart / ein Hintergrunddienst – `fcwm web` läuft in seinem Terminalfenster,
 - ein Installer, ein Icon und eine Code-Signatur,
 - `fcwm cleanup`, `fcwm restart` (nur Linux).

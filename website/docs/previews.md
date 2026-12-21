@@ -16,8 +16,9 @@ and there may be rough edges. Feedback via
 
 fcwm can show live images of your clients, like EVE-O Preview. They are rendered by KWin itself
 (`WindowThumbnail`) – no screen capture – and are only shown while `fcwm web` / `fcwm watch` runs.
-Preview windows stay on top of other windows and never take the focus. Previews need KWin; they are not
-available with the X11 backend or on Windows yet.
+Preview windows stay on top of other windows and never take the focus. Previews need KWin; the X11 backend has
+no previews. On Windows there is a beta with DWM thumbnails (see [Windows](windows.md#beta-features)) that
+supports preview slots but not the strips on stacks or `show: eve`.
 
 ## Preview slots
 

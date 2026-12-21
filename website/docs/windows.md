@@ -9,7 +9,8 @@ sidebar_label: Windows (preview)
 :::warning Preview
 
 The Windows version is new and has had little testing on real machines. It arranges, stacks and activates
-windows and detects monitors; the rest is still missing (see [Limitations](#limitations)). Reports via
+windows, detects monitors and has two beta features: global hotkeys and live previews. Locking, separator
+lines, title bars and autostart are still missing (see [Limitations](#limitations)). Reports via
 [GitHub issues](https://github.com/jfschubert/FleetCommander/issues) are welcome – please include the
 output of `fcwm.exe monitors` and `fcwm.exe windows`.
 
@@ -86,6 +87,21 @@ there and attaches it to the release as `fcwm-<version>-windows-x64.exe`.
 
 The exe is unsigned, so SmartScreen warns on first start (*More info → Run anyway*).
 
+## Hotkeys and previews (beta) {#beta-features}
+
+**Global hotkeys** work while `fcwm web` or `fcwm watch` runs. Bind them in the web UI, in the same notation
+as on Linux (`Meta+1`, `Ctrl+Alt+Shift+I`; `Meta` is the Windows key). They switch profiles, go to the next or
+previous profile, and cycle the windows of a stack. With the profile option `minimize_stacked`, the clients of
+a stack below the top one are minimized.
+
+**Live previews** show the clients of your preview slots as thumbnails that Windows renders itself (DWM), with
+no screen capture. A click on a thumbnail activates that client. The configuration is the same as on Linux
+(see [Previews](previews.md)), with these gaps:
+
+- no preview strips on stacks yet,
+- `show: eve` is not implemented – the preview areas are always visible,
+- minimized clients keep their last picture and get no name label yet.
+
 ## Differences from Linux
 
 | | Windows |
@@ -103,8 +119,9 @@ The exe is unsigned, so SmartScreen warns on first start (*More info → Run any
 
 Not there yet on Windows:
 
-- global hotkeys and locking windows in place,
-- separator lines, previews and hidden title bars,
+- locking windows in place,
+- separator lines and hidden title bars,
+- preview strips on stacks and `show: eve` for previews,
 - autostart / a background service – `fcwm web` runs in its terminal window,
 - an installer, an icon and code signing,
 - `fcwm cleanup`, `fcwm restart` (Linux-only).
