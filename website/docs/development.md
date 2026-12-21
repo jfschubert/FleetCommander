@@ -85,7 +85,7 @@ python3 website/screenshots/take.py
 
 ## Releases
 
-`packaging/bump-version.sh X.Y.Z "changelog line"` sets the version in every place it is recorded. Pushing
+`packaging/bump-version.sh X.Y.Z "changelog line"` (or `packaging\bump-version.ps1` on Windows) sets the version in every place it is recorded. Pushing
 the tag `vX.Y.Z` runs `.github/workflows/release.yml`: tests, a version check, the Arch, Debian and Fedora
 packages, `fcwm.exe` (built and smoke-tested on a Windows runner) plus wheel and sdist, and a GitHub release with all files and `SHA256SUMS`. Details:
 [`packaging/README.md`](https://github.com/jfschubert/FleetCommander/blob/master/packaging/README.md#releasing-a-new-version).

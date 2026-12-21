@@ -164,6 +164,8 @@ git tag v0.3.0
 git push && git push origin v0.3.0
 ```
 
+On Windows, `packaging\bump-version.ps1 0.3.0 "Short changelog line"` does the same (PowerShell port of the script).
+
 `bump-version.sh` sets the version in `pyproject.toml`, `fcwm/__init__.py`, the PKGBUILD (`pkgrel=1`),
 the RPM spec (default version + `%changelog`) and `debian/changelog`. The tag push then runs the tests,
 checks that all of these match the tag, builds the Arch package (`archlinux:base-devel`), the `.deb`
