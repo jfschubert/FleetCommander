@@ -2,7 +2,7 @@
 # Build fcwm_<version>_all.deb from this repository (Debian trixie / Ubuntu 25.04+).
 #
 # Build dependencies:
-#   sudo apt install dpkg-dev debhelper dh-python pybuild-plugin-pyproject \
+#   sudo apt install build-essential dpkg-dev debhelper dh-python pybuild-plugin-pyproject \
 #                    python3-all python3-setuptools python3-wheel python3-yaml
 #
 # Usage: packaging/debian/build-deb.sh [extra dpkg-buildpackage args]
