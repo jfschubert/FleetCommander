@@ -27,6 +27,7 @@ $("cellpop").onkeydown = (ev) => { if (ev.key === "Enter") saveCellPop(); if (ev
 $("pname").oninput = () => { draft().name = $("pname").value.trim(); draft().dirty = true; renderHeader(); };
 $("pdesc").oninput = () => { model().description = $("pdesc").value; draft().dirty = true; renderHeader(); };
 $("pfocus").onchange = () => { model().focus = $("pfocus").value || null; changed(); };
+$("pminstack").onchange = () => { model().minimize_stacked = $("pminstack").checked; changed(); };
 $("save").onclick = save;
 $("discard").onclick = () => {
   const d = draft();

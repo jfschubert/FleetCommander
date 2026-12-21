@@ -45,6 +45,43 @@ class ProfileEditTest(unittest.TestCase):
         self.assertNotIn("Solo-Mining", cfg.profiles)
         self.assertEqual(cfg.default_profile, "Fleet-Fight")
 
+    def test_minimize_stacked_roundtrip(self):
+        m = c.profile_to_model(self.cfg, self.cfg.profiles["Solo-Mining"])
+        m["minimize_stacked"] = True
+        c.save_profile(self.cfg, "Solo-Mining", m, "Solo-Mining")
+        cfg = c.load(str(self.path))
+        self.assertTrue(cfg.profiles["Solo-Mining"].minimize_stacked)
+        m["minimize_stacked"] = False
+        c.save_profile(cfg, "Solo-Mining", m, "Solo-Mining")
+        self.assertFalse(c.load(str(self.path)).profiles["Solo-Mining"].minimize_stacked)
+
+    def test_preview_share_roundtrip(self):
+        m = c.profile_to_model(self.cfg, self.cfg.profiles["Solo-Mining"])
+        m["blocked"] = [{"monitor": "left", "slot": 2, "sub": None, "label": "Left", "match": "",
+                         "preview": "all", "preview_show": "always", "stack": False, "catch_all": False,
+                         "resize": True, "exclude": "", "source": "", "share": [1, 2]}]
+        c.save_profile(self.cfg, "Solo-Mining", m, "Solo-Mining")
+        cfg = c.load(str(self.path))
+        self.assertEqual(cfg.profiles["Solo-Mining"].blocked[0].share, (1, 2))
+        self.assertEqual(c.profile_to_model(cfg, cfg.profiles["Solo-Mining"])["blocked"][0]["share"], [1, 2])
+
+    def test_preview_columns_roundtrip(self):
+        m = c.profile_to_model(self.cfg, self.cfg.profiles["Solo-Mining"])
+        m["blocked"] = [{"monitor": "left", "slot": 2, "sub": None, "label": "", "match": "",
+                         "preview": "all", "preview_show": "always", "stack": False, "catch_all": False,
+                         "resize": True, "exclude": "", "source": "", "share": [1, 2], "columns": 4}]
+        c.save_profile(self.cfg, "Solo-Mining", m, "Solo-Mining")
+        cfg = c.load(str(self.path))
+        self.assertEqual(cfg.profiles["Solo-Mining"].blocked[0].columns, 4)
+        self.assertEqual(c.profile_to_model(cfg, cfg.profiles["Solo-Mining"])["blocked"][0]["columns"], 4)
+
+    def test_parse_share(self):
+        self.assertEqual(c.parse_share("2/2", "x"), (2, 2))
+        self.assertIsNone(c.parse_share("", "x"))
+        for bad in ("3/2", "0/2", "1/0", "a/b", "1"):
+            with self.assertRaises(c.ConfigError):
+                c.parse_share(bad, "x")
+
     def test_moved_grid_lines_roundtrip(self):
         m = c.profile_to_model(self.cfg, self.cfg.profiles["Multibox-Center"])
         self.assertEqual(m["weights"]["center"], [[2, 1], None, None])

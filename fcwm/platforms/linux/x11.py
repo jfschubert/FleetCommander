@@ -69,7 +69,7 @@ class X11Backend(Backend):
         return wins
 
     def apply(self, placements: list[Placement], focus: Window | None = None,
-              raise_ids: list[str] | None = None) -> None:
+              raise_ids: list[str] | None = None, minimize_ids: list[str] | None = None) -> None:
         for p in placements:
             r, wid = p.rect, p.window.id
             if self.wmctrl:
@@ -80,6 +80,8 @@ class X11Backend(Backend):
             else:
                 subprocess.run(["xdotool", "windowsize", wid, str(r.w), str(r.h),
                                 "windowmove", wid, str(r.x), str(r.y)], check=True)
+        for wid in minimize_ids or []:
+            subprocess.run(["xdotool", "windowminimize", wid], check=False)
         for wid in raise_ids or []:
             if self.wmctrl:
                 subprocess.run(["wmctrl", "-i", "-a", wid], check=False)

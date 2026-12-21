@@ -75,6 +75,7 @@ PLAN.forEach(function (p) {
     if (w.setMaximize) w.setMaximize(false, false);
     w.frameGeometry = {x: p.r[0], y: p.r[1], width: p.r[2], height: p.r[3]};
 });
+MIN.forEach(function (id) { if (byId[id]) byId[id].minimized = true; });
 RAISE.forEach(function (id) {
     var w = byId[id];
     if (!w) return;
@@ -125,17 +126,35 @@ function sameRect(g, r) {
     return Math.abs(g.x - r[0]) < 3 && Math.abs(g.y - r[1]) < 3 && Math.abs(g.width - r[2]) < 3 && Math.abs(g.height - r[3]) < 3;
 }
 function activate(w) {
+    if (w.minimized) w.minimized = false;
     if (workspace.raiseWindow) workspace.raiseWindow(w);
     if ("activeWindow" in workspace) workspace.activeWindow = w; else workspace.activeClient = w;
 }
 // Cycle stacks: bring the bottom window of the stack to the top -> all in turn.
 // Stacks of EVE clients or of other windows (reserved areas); `eve` = which kind.
+// Stacks with minimize_stacked (CTRL.minimize_groups: window ids per stack): the clients not on top
+// are minimized. Recognized by window id, because the frame can differ slightly from the planned rect.
+var MIN_GROUPS = CTRL.minimize_groups || [];
 function cycle(rect, eve) {
     var order = workspace.stackingOrder || _windows();
-    var members = order.filter(function (w) {
-        return w.normalWindow && !w.minimized && (eve === undefined || isEve(w) === eve) && sameRect(w.frameGeometry, rect);
+    var group = null;
+    var cur0 = workspace.activeWindow || workspace.activeClient;
+    MIN_GROUPS.forEach(function (g) {
+        if (!group && cur0 && g.indexOf(cur0.internalId.toString()) >= 0) group = g;
     });
-    if (members.length) activate(members[0]);
+    var members = order.filter(function (w) {
+        if (group) return w.normalWindow && group.indexOf(w.internalId.toString()) >= 0;
+        return w.normalWindow && (eve === undefined || isEve(w) === eve) && sameRect(w.frameGeometry, rect);
+    });
+    if (!members.length) return;
+    var minimizing = !!group;
+    print(M + "cycle minimize=" + minimizing + " members=" + members.length + " groups=" + MIN_GROUPS.length);
+    if (!minimizing) { activate(members[0]); return; }
+    var cur = workspace.activeWindow || workspace.activeClient;
+    var next = members.filter(function (w) { return w !== cur; })[0] || members[0];
+    activate(next);
+    members.forEach(function (w) { if (w !== next) w.minimized = true; });
+    print(M + "cycle done next=" + next.internalId.toString());
 }
 CTRL.hotkeys.forEach(function (h) {
     registerShortcut(h.name, h.title, h.keys, function () {
@@ -364,9 +383,9 @@ class KWinBackend(Backend):
             proc.terminate()
 
     def apply(self, placements: list[Placement], focus: Window | None = None,
-              raise_ids: list[str] | None = None) -> None:
+              raise_ids: list[str] | None = None, minimize_ids: list[str] | None = None) -> None:
         plan = [{"id": p.window.id, "r": p.rect.as_list()} for p in placements]
-        lines = self._run(_JS_APPLY, {"PLAN": plan, "RAISE": raise_ids or [],
+        lines = self._run(_JS_APPLY, {"PLAN": plan, "RAISE": raise_ids or [], "MIN": minimize_ids or [],
                                       "FOCUS": focus.id if focus else None})
         missing = [ln for ln in lines if ln.startswith("MISSING")]
         if missing:

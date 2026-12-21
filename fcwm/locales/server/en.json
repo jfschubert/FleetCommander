@@ -4,6 +4,7 @@
   "monitor_disabled": "{char}: monitor '{mon}' is disabled in this profile – filled elsewhere",
   "no_subgrid": "Slot {slot} has no subgrid",
   "invalid_preview": "Invalid preview mode '{value}' (all or hidden)",
+  "invalid_share": "Invalid share '{value}' in {where} (e.g. 1/2)",
   "invalid_cell": "Invalid cell '{value}' (e.g. left:3 or center:1.0)",
   "cell_blocked": "{char}: slot {slot} is marked as kept free",
   "invalid_regex": "Invalid window pattern '{value}': {error}",

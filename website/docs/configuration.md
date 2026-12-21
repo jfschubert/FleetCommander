@@ -120,6 +120,7 @@ profiles:
 | `assign` | Character → slot. See [assign](#assign). |
 | `fill` | Monitors whose free slots receive further clients. See [fill](#fill-and-stacking). |
 | `stack_overflow` | `true` (default): once all fill slots are taken, further clients are stacked onto them in turn. |
+| `minimize_stacked` | `true`: minimize every client of a stack except the one on top (and the focused one). Default `false`. Cycling a stack hotkey brings the chosen client back. |
 | `focus` | Character to activate at the end. |
 | `disabled_monitors` | Monitors not used by this profile. |
 | `subgrids` | Split cells into their own grid. See [subgrids](#subgrids). |

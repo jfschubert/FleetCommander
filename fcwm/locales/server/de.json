@@ -4,6 +4,7 @@
   "monitor_disabled": "{char}: Monitor '{mon}' ist in diesem Profil deaktiviert – wird aufgefüllt",
   "no_subgrid": "Slot {slot} hat kein Subgrid",
   "invalid_preview": "Ungültiger Vorschau-Modus '{value}' (all oder hidden)",
+  "invalid_share": "Ungültiger Anteil '{value}' in {where} (z. B. 1/2)",
   "invalid_cell": "Ungültige Zelle '{value}' (z. B. left:3 oder center:1.0)",
   "cell_blocked": "{char}: Slot {slot} ist als frei gehalten markiert",
   "invalid_regex": "Ungültiges Fenster-Muster '{value}': {error}",

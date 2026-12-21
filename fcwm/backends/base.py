@@ -50,8 +50,8 @@ class Backend(ABC):
 
     @abstractmethod
     def apply(self, placements: list[Placement], focus: Window | None = None,
-              raise_ids: list[str] | None = None) -> None:
-        """Moves the windows; then raises `raise_ids` to the front in order
+              raise_ids: list[str] | None = None, minimize_ids: list[str] | None = None) -> None:
+        """Moves the windows; minimizes `minimize_ids`; then raises `raise_ids` to the front in order
         (stacking order) and finally activates `focus`."""
 
     def screens(self) -> list[Monitor] | None:

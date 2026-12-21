@@ -30,6 +30,20 @@ Item {
     readonly property var cells: (CELLS)
     readonly property var colors: (COLORS)
     readonly property var extraIds: (EXTRA)
+    readonly property var minGroups: (MINGROUPS)   // stacks with minimize_stacked: window ids per stack
+    // activate a client; in a minimize_stacked stack the other clients of that stack are minimized
+    function focusClient(c) {
+        if (c.minimized) c.minimized = false;
+        KWinComponents.Workspace.raiseWindow(c);
+        KWinComponents.Workspace.activeWindow = c;
+        var id = c.internalId.toString();
+        minGroups.forEach(function (g) {
+            if (g.indexOf(id) < 0) return;
+            KWinComponents.Workspace.stackingOrder.forEach(function (w) {
+                if (w !== c && w.normalWindow && g.indexOf(w.internalId.toString()) >= 0) w.minimized = true;
+            });
+        });
+    }
     readonly property var cap: new RegExp(CAPTION)
     readonly property var cls: CLS ? new RegExp(CLS) : null
     readonly property var aw: KWinComponents.Workspace.activeWindow
@@ -51,7 +65,13 @@ Item {
             return pos(ca) - pos(cb) || ca.localeCompare(cb);
         };
     }
-    function clients(mode, stack, stackOrder, tick) {
+    // share [i, n]: only the i-th of n equal parts of the sorted clients (e.g. left and right half)
+    function part(list, share) {
+        if (!share) return list;
+        var i = share[0] - 1, n = share[1], total = list.length;
+        return list.slice(Math.floor(total * i / n), Math.floor(total * (i + 1) / n));
+    }
+    function clients(mode, stack, stackOrder, tick, share) {
         var order = KWinComponents.Workspace.stackingOrder.filter(isEve);   // bottom -> top
         if (mode === "stack") {
             // only this stack: all members except the topmost visible one
@@ -67,7 +87,7 @@ Item {
                 if (!order[j].minimized && same(order[j].frameGeometry, w.frameGeometry)) return true;
             return false;
         });
-        return out.sort(sorter(stackOrder));
+        return part(out.sort(sorter(stackOrder)), share);
     }
     readonly property bool active: aw ? (isEve(aw) || extraIds.indexOf(aw.internalId.toString()) >= 0
                                          || aw.caption === "fcwm-preview") : false
@@ -78,10 +98,20 @@ Item {
         model: root.cells
         delegate: Window {
             id: win
-            readonly property var shown: root.clients(modelData.mode, modelData.stack, modelData.order, root.rev)
+            // not a binding: KWin's minimized/frameGeometry are not bindable (Qt would warn on every
+            // evaluation); the list is recomputed on each root.rev tick instead
+            property var shown: []
+            Component.onCompleted: shown = root.clients(modelData.mode, modelData.stack, modelData.order, root.rev, modelData.share)
+            Connections {
+                target: root
+                function onRevChanged() {
+                    win.shown = root.clients(modelData.mode, modelData.stack, modelData.order, root.rev, modelData.share);
+                }
+            }
             readonly property int n: shown.length
             // pick the column count so the tiles (16:9) get as large as possible
             readonly property int cols: {
+                if (modelData.columns > 0) return modelData.columns;   // fixed grid, e.g. 4 x 8
                 var best = 1, bestArea = 0;
                 for (var c = 1; c <= Math.max(1, n); c++) {
                     var r = Math.ceil(Math.max(1, n) / c);
@@ -145,11 +175,7 @@ Item {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                if (tile.client.minimized) tile.client.minimized = false;
-                                KWinComponents.Workspace.raiseWindow(tile.client);
-                                KWinComponents.Workspace.activeWindow = tile.client;
-                            }
+                            onClicked: root.focusClient(tile.client)
                         }
                     }
                 }
@@ -177,7 +203,8 @@ class PreviewOverlay:
         if plan is None or not self.available:
             return 0
         cells = [{"rect": b["rect"], "mode": b["preview"], "label": b["label"], "show": b.get("preview_show", "always"),
-                  "stack": None, "strip": False, "order": b.get("order", [])} for b in plan.blocked if b.get("preview")]
+                  "stack": None, "strip": False, "order": b.get("order", []),
+                   "share": b.get("share"), "columns": b.get("columns", 0)} for b in plan.blocked if b.get("preview")]
         cells += [{"rect": sp["rect"], "mode": sp["mode"], "label": "", "show": sp["show"],
                    "stack": sp["stack"], "strip": True, "order": sp.get("order", [])} for sp in plan.stack_previews]
         if not cells:
@@ -186,6 +213,7 @@ class PreviewOverlay:
         qml = (_QML.replace("CELLS", json.dumps(cells))
                    .replace("COLORS", json.dumps(colors))
                    .replace("EXTRA", json.dumps([p.window.id for p in plan.extra]))
+                   .replace("MINGROUPS", json.dumps(plan.minimized_groups() if plan else []))
                    .replace("CAPTION", json.dumps(cfg.caption_re.pattern.replace("(?P<", "(?<")))
                    .replace("CLS", json.dumps(cfg.class_re.pattern if cfg.class_re else "")))
         self._dir = Path(tempfile.mkdtemp(prefix="fcwm-prv-"))   # KWin caches QML per path

@@ -147,7 +147,7 @@ class Win32Backend(Backend):
         return list_monitors() or None
 
     def apply(self, placements: list[Placement], focus: Window | None = None,
-              raise_ids: list[str] | None = None) -> None:
+              raise_ids: list[str] | None = None, minimize_ids: list[str] | None = None) -> None:
         a, missing = w.api(), 0
         for p in placements:
             hwnd = hwnd_of(p.window.id)
@@ -155,6 +155,9 @@ class Win32Backend(Backend):
                 missing += 1
                 continue
             self._move(hwnd, p.rect)
+        for wid in minimize_ids or []:
+            if a.IsWindow(hwnd_of(wid)):
+                a.ShowWindow(hwnd_of(wid), w.SW_MINIMIZE)
         flags = w.SWP_NOMOVE | w.SWP_NOSIZE | w.SWP_NOACTIVATE
         for wid in raise_ids or []:          # in order: the last one ends up on top
             a.SetWindowPos(hwnd_of(wid), w.HWND_TOP, 0, 0, 0, 0, flags)

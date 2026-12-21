@@ -65,11 +65,26 @@ class Plan:
     blocked: list[dict] = field(default_factory=list)    # reserved cells
     overflow: list[dict] = field(default_factory=list)   # overflow cells (order, max, occupancy)
     stack_previews: list[dict] = field(default_factory=list)  # preview strips on stacks
+    minimized: list[str] = field(default_factory=list)  # window ids of stacks' clients below the top
     extra: list[Placement] = field(default_factory=list) # other windows (browser, RIFT) in reserved cells
     unplaced: list[str] = field(default_factory=list)    # window open, but no slot free
     caught: list[str] = field(default_factory=list)      # window IDs taken by the catch-all cell
     warnings: list[str] = field(default_factory=list)
     focus: Window | None = None
+
+    def minimized_groups(self) -> list[list[str]]:
+        """Window ids of each stack whose clients below the top are minimized (minimize_stacked)."""
+        if not self.minimized:
+            return []
+        ids = set(self.minimized)
+        groups: dict[tuple, list[str]] = {}
+        for p in self.placements:
+            if p.window.id in ids or any(q.window.id in ids for q in self._stack_of(p)):
+                groups.setdefault((p.monitor, p.slot, p.sub), []).append(p.window.id)
+        return list(groups.values())
+
+    def _stack_of(self, p: "Placement") -> list["Placement"]:
+        return [q for q in self.placements if (q.monitor, q.slot, q.sub) == (p.monitor, p.slot, p.sub)]
 
     def raise_order(self, only_ids: set[str] | None = None) -> list[str]:
         """Window IDs in the order in which they must be raised so that in
@@ -270,7 +285,8 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
         plan.blocked.append({"monitor": b.monitor, "slot": b.slot, "sub": b.sub, "label": b.label,
                              "match": b.match, "preview": b.preview, "preview_show": b.preview_show,
                              "stack": b.stack, "catch_all": b.catch_all, "resize": b.resize,
-                             "exclude": b.exclude, "source": b.source, "rect": rect.as_list(),
+                             "exclude": b.exclude, "source": b.source, "share": list(b.share) if b.share else None, "columns": b.columns,
+                             "rect": rect.as_list(),
                              "window": wins[0].caption if wins else None,
                              "windows": [w.caption for w in wins]})
 
@@ -375,6 +391,7 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
         d["order"] = stack_at(d["source"])[1] if d.get("preview") and d.get("source") else []
 
     # preview strips on stacks: strip along one edge of the cell
+    shrunk: dict[Key, Rect] = {}   # stacks whose clients keep the space beside the strip
     for key, sp in profile.stack_previews.items():
         mon, _, slot_txt = key.partition(":")
         if mon not in layouts:
@@ -391,13 +408,31 @@ def make_plan(cfg: Config, profile_name: str | Profile, windows: list[Window], d
         else:
             w = max(60, round(cell.w * frac))
             strip = Rect(cell.x + cell.w - w if sp["edge"] == "right" else cell.x, cell.y, w, cell.h)
+        if sp.get("shrink"):
+            rest = {"bottom": Rect(cell.x, cell.y, cell.w, cell.h - strip.h),
+                    "top": Rect(cell.x, strip.y + strip.h, cell.w, cell.h - strip.h),
+                    "right": Rect(cell.x, cell.y, cell.w - strip.w, cell.h),
+                    "left": Rect(strip.x + strip.w, cell.y, cell.w - strip.w, cell.h)}[sp["edge"]]
+            shrunk[(mon, main, sub)] = rest
         # members and order come from the chosen stack (default: the one under the strip)
         src_rect, order = stack_at(sp.get("source") or key)
         plan.stack_previews.append({"key": key, "monitor": mon, "slot": main, "sub": sub, **sp,
                                     "rect": strip.as_list(), "stack": (src_rect or cell).as_list(),
                                     "order": order})
 
+    # clients of a shrunk stack use only the space beside its strip
+    for p in plan.placements:
+        if (p.monitor, p.slot, p.sub) in shrunk:
+            p.rect = shrunk[(p.monitor, p.slot, p.sub)]
+
     if profile.focus:
         fc = lookup.get(profile.focus.casefold())
         plan.focus = clients[fc] if fc else None
+    if profile.minimize_stacked:
+        stacks: dict[tuple, list[Placement]] = {}
+        for p in plan.placements:
+            stacks.setdefault((p.monitor, p.slot, p.sub), []).append(p)
+        # the first member of a stack is on top; the focused client stays visible
+        plan.minimized = [p.window.id for members in stacks.values() for p in members[1:]
+                          if plan.focus is None or p.window.id != plan.focus.id]
     return plan

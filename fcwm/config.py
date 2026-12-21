@@ -71,6 +71,7 @@ class Profile:
     fill: list[str] = field(default_factory=list)   # monitors for unassigned clients
     focus: str | None = None
     stack_overflow: bool = True   # no free slot left -> stack round-robin on fill slots
+    minimize_stacked: bool = False  # minimize the clients of a stack that are not on top
     disabled: list[str] = field(default_factory=list)  # monitors this profile does not use
     blocked: list["BlockedCell"] = field(default_factory=list)  # reserved cells (browser, RIFT …)
     subgrids: dict[tuple[str, int], GridSpec] = field(default_factory=dict)  # (monitor, slot) -> grid inside the cell
@@ -107,6 +108,8 @@ class BlockedCell:
     catch_all: bool = False     # catch-all cell: newly opened windows without their own rule end up here
     resize: bool = True         # False = keep window size (at most the cell size), center within the cell
     exclude: str = ""           # catch-all cell: do not catch these windows (title/class, regex)
+    share: tuple[int, int] | None = None  # preview: only part i of n of the clients ("1/2" = first half)
+    columns: int = 0            # preview: fixed number of tile columns (0 = automatic)
 
 
 @dataclass
@@ -196,8 +199,9 @@ def parse_profile(name: str, p: dict | None, monitors: dict[str, MonitorCfg]) ->
         stack_previews[str(k)] = {
             "mode": mode,
             "edge": v.get("edge", "bottom") if v.get("edge") in ("bottom", "top", "left", "right") else "bottom",
-            "size": max(5, min(60, int(v.get("size") or 18))),
+            "size": max(5, min(100, int(v.get("size") or 18))),
             "show": v.get("show") if v.get("show") in ("always", "eve") else "always",
+            "shrink": bool(v.get("shrink")),   # True: the clients stay beside the strip, not under it
             # stack whose members/order the strip shows; default: the stack under the strip
             "source": parse_cell_key(v.get("source"), monitors, f"{name} / stack_previews")}
     blocked = []
@@ -226,7 +230,9 @@ def parse_profile(name: str, p: dict | None, monitors: dict[str, MonitorCfg]) ->
                                    resize=bool(v.get("resize", True)),
                                    exclude=str(v.get("exclude") or "") if windows else "",
                                    source=parse_cell_key(v.get("source"), monitors, f"{name} / blocked")
-                                   if preview else ""))
+                                   if preview else "",
+                                   share=parse_share(v.get("share"), f"{name} / blocked") if preview else None,
+                                   columns=max(0, min(20, int(v.get("columns") or 0))) if preview else 0))
     return Profile(
         name=name, description=p.get("description", "") or "", grids=grids, blocked=blocked, subgrids=subgrids,
         overflow=overflow, hotkey=str(p.get("hotkey") or ""), stack_hotkeys=stack_hotkeys,
@@ -234,6 +240,7 @@ def parse_profile(name: str, p: dict | None, monitors: dict[str, MonitorCfg]) ->
         assign=[_parse_assign(c, v, monitors) for c, v in (p.get("assign") or {}).items()],
         fill=list(fill or []), focus=p.get("focus") or None,
         stack_overflow=bool(p.get("stack_overflow", True)), disabled=disabled,
+        minimize_stacked=bool(p.get("minimize_stacked", False)),
     )
 
 
@@ -382,6 +389,19 @@ def spec_to_raw(spec: GridSpec):
     return g
 
 
+def parse_share(value, where: str) -> tuple[int, int] | None:
+    """"i/n" -> (i, n): the i-th of n equal parts of a preview's clients."""
+    if not value:
+        return None
+    try:
+        i, n = (int(x) for x in str(value).split("/"))
+    except ValueError as e:
+        raise ConfigError("invalid_share", value=value, where=where) from e
+    if n < 1 or not 1 <= i <= n:
+        raise ConfigError("invalid_share", value=value, where=where)
+    return i, n
+
+
 def profile_to_model(cfg: Config, profile: Profile) -> dict:
     return {
         "description": profile.description,
@@ -394,10 +414,13 @@ def profile_to_model(cfg: Config, profile: Profile) -> dict:
         "fill": list(profile.fill),
         "focus": profile.focus,
         "stack_overflow": profile.stack_overflow,
+        "minimize_stacked": profile.minimize_stacked,
         "disabled": list(profile.disabled),
         "blocked": [{"monitor": b.monitor, "slot": b.slot, "sub": b.sub, "label": b.label, "match": b.match,
                      "preview": b.preview, "preview_show": b.preview_show, "stack": b.stack,
-                     "catch_all": b.catch_all, "resize": b.resize, "exclude": b.exclude, "source": b.source}
+                     "catch_all": b.catch_all, "resize": b.resize, "exclude": b.exclude, "source": b.source,
+                     "share": list(b.share) if b.share else None,
+                     "columns": b.columns}
                     for b in profile.blocked],
         "stack_previews": {k: dict(v) for k, v in profile.stack_previews.items()},
         "subgrids": [{"monitor": m, "slot": s, "grid": [g.cols, g.rows], "weights": weights_model(g)}
@@ -481,6 +504,8 @@ def model_to_raw(cfg: Config, model: dict, old_raw: dict | None = None) -> dict:
         entry = {"mode": v["mode"]}
         if v.get("edge", "bottom") != "bottom":
             entry["edge"] = v["edge"]
+        if v.get("shrink"):
+            entry["shrink"] = True
         if int(v.get("size") or 18) != 18:
             entry["size"] = int(v["size"])
         if v.get("show") == "eve":
@@ -503,6 +528,10 @@ def model_to_raw(cfg: Config, model: dict, old_raw: dict | None = None) -> dict:
                 entry["show"] = "eve"
             if b.get("source"):
                 entry["source"] = b["source"]
+            if b.get("share"):
+                entry["share"] = f"{b['share'][0]}/{b['share'][1]}"
+            if b.get("columns"):
+                entry["columns"] = int(b["columns"])
             blocked[key] = entry
         else:
             entry = {"label": label}
@@ -521,6 +550,8 @@ def model_to_raw(cfg: Config, model: dict, old_raw: dict | None = None) -> dict:
         raw["blocked"] = blocked
     if model.get("disabled"):
         raw["disabled_monitors"] = [a for a in cfg.monitors if a in model["disabled"]]
+    if model.get("minimize_stacked"):
+        raw["minimize_stacked"] = True
     if model.get("stack_overflow") is False:     # default is on – only save turning it off
         raw["stack_overflow"] = False
     if model.get("focus"):

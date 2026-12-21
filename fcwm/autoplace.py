@@ -186,7 +186,11 @@ class AutoPlacer:
         return {"caption": cfg.caption_re.pattern.replace("(?P<", "(?<"),
                 "cls": cfg.class_re.pattern if cfg.class_re else "",
                 "hotkeys": hotkeys,
+                "minimize_groups": self._minimized_stacks(),
                 "locks": [{"id": i, "r": r} for i, r in self.locks.items()] if self.lock else []}
+
+    def _minimized_stacks(self) -> list[list[str]]:
+        return self.last_plan.minimized_groups() if self.last_plan else []
 
     def on_hotkey(self, action: str) -> None:
         names = list(self.app.cfg.profiles)
@@ -246,6 +250,7 @@ class AutoPlacer:
         """Draw lines for `plan`; without a plan, again for the last applied one (e.g. new color)."""
         if plan is not None:
             self.last_plan = plan
+            self.reload.set()   # the control script needs the minimized stacks of this plan
         plan = self.last_plan
         if self.overlay:
             try:

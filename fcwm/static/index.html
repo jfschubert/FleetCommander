@@ -84,6 +84,7 @@
           <div class="row">
             <label class="f grow"><span data-i18n="description"></span><input id="pdesc"></label>
             <label class="f"><span data-i18n="focusEnd"></span><select id="pfocus"></select></label>
+            <label class="switch"><input type="checkbox" id="pminstack"><span class="track"></span><span class="lbl" data-i18n="minStack"></span></label>
             <label class="f"><span data-i18n="profileHotkey"></span><input id="photkey" class="keycap" size="16" readonly></label>
           </div>
         </details>
@@ -290,6 +291,7 @@
   <label class="f"><span data-i18n="pvShow"></span><select id="spvShow">
     <option value="always" data-i18n="pvAlways"></option><option value="eve" data-i18n="pvEve"></option>
   </select></label>
+  <label class="switch"><input type="checkbox" id="spvShrink"><span class="track"></span><span class="lbl" data-i18n="spvShrink"></span></label>
 </div>
 <div id="hkpop" class="pop">
   <div class="row"><b id="hkTitle"></b><span class="info" data-tip="hkStackHint">i</span><button class="wbtn" id="hkClose" style="margin-left:auto"><svg class="ic"><use href="#i-close"/></svg></button></div>
@@ -324,6 +326,10 @@
       <option value="always" data-i18n="pvAlways"></option><option value="eve" data-i18n="pvEve"></option>
     </select></label>
     <label class="f"><span data-i18n="pvSource"></span><select id="cpSource"></select></label>
+    <label class="f"><span data-i18n="pvColumns"></span><input id="cpColumns" type="number" min="0" max="20" value="0"></label>
+    <label class="f"><span data-i18n="pvClients"></span><select id="cpShare">
+      <option value="" data-i18n="pvClientsAll"></option><option value="1/2" data-i18n="pvClientsFirst"></option><option value="2/2" data-i18n="pvClientsSecond"></option>
+    </select></label>
   </div>
   <div id="cpWinOpts" style="display:grid;gap:8px">
     <label class="f"><span data-i18n="cpMatch"></span><input id="cpMatch" list="cpWins" size="24"></label>

@@ -93,8 +93,11 @@ class App:
         if only_ids is None:
             placements += plan.extra
         if not dry_run and placements:
-            self.backend.apply(placements, plan.focus if only_ids is None and focus else None,
-                               plan.raise_order(only_ids))
+            focus_client = plan.focus if only_ids is None and focus else None
+            minimize = [i for i in plan.minimized
+                        if (only_ids is None or i in only_ids) and not (focus_client and i == focus_client.id)]
+            raise_ids = [i for i in plan.raise_order(only_ids) if i not in minimize]
+            self.backend.apply(placements, focus_client, raise_ids, minimize)
         return plan
 
     def state(self) -> dict:

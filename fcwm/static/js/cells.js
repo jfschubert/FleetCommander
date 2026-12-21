@@ -83,6 +83,8 @@ function editCell(mon, slot, sub = null) {
   $("cpPreview").value = b.preview || "";
   $("cpShow").value = b.preview_show || "always";
   fillStackSelect($("cpSource"), b.source, t("pvSourceAlpha"));
+  $("cpShare").value = b.share ? b.share.join("/") : "";
+  $("cpColumns").value = b.columns || 0;
   $("cpStack").checked = !!b.stack; $("cpCatch").checked = !!b.catch_all;
   $("cpExclude").value = b.exclude || ""; $("cpKeepSize").checked = b.resize === false;
   syncCellPop();
@@ -104,6 +106,9 @@ function saveCellPop() {
     b.preview = $("cpPreview").value;
     b.preview_show = $("cpShow").value;
     b.source = b.preview ? $("cpSource").value : "";
+    const share = b.preview ? $("cpShare").value : "";
+    b.share = share ? share.split("/").map(Number) : null;
+    b.columns = b.preview ? Math.max(0, Math.min(20, parseInt($("cpColumns").value, 10) || 0)) : 0;
     const win = !b.preview;          // preview and window in the same cell are mutually exclusive
     b.match = win ? m : "";
     b.stack = win && $("cpStack").checked;
@@ -170,19 +175,21 @@ function openSpPop(mon, slot, sub) {
   $("spvTitle").textContent = t("spvTitle", {cell: key});
   $("spvMode").value = cur.mode || ""; $("spvEdge").value = cur.edge || "bottom";
   $("spvSize").textContent = `${cur.size || 18} %`; $("spvShow").value = cur.show || "always";
+  $("spvShrink").checked = !!cur.shrink;
   pop.dataset.key = key;
   showPop(pop, el);
 }
 function saveSpPop(sizeDelta = 0) {
   const m = model(), key = $("sppop").dataset.key, mode = $("spvMode").value;
   m.stack_previews = m.stack_previews || {};
-  const size = Math.max(5, Math.min(60, (parseInt($("spvSize").textContent) || 18) + sizeDelta));
+  const size = Math.max(5, Math.min(100, (parseInt($("spvSize").textContent) || 18) + sizeDelta));
   $("spvSize").textContent = `${size} %`;
   if (!mode) delete m.stack_previews[key];
-  else m.stack_previews[key] = {mode, edge: $("spvEdge").value, size, show: $("spvShow").value, source: $("spvSource").value};
+  else m.stack_previews[key] = {mode, edge: $("spvEdge").value, size, show: $("spvShow").value, source: $("spvSource").value,
+                                shrink: $("spvShrink").checked};
   changed();
 }
-["spvMode", "spvEdge", "spvShow", "spvSource"].forEach(id => $(id).onchange = () => saveSpPop());
+["spvMode", "spvEdge", "spvShow", "spvSource", "spvShrink"].forEach(id => $(id).onchange = () => saveSpPop());
 document.querySelectorAll("[data-spv]").forEach(b => b.onclick = () => saveSpPop(b.dataset.spv === "+" ? 2 : -2));
 $("spvClose").onclick = () => { $("sppop").style.display = "none"; };
 

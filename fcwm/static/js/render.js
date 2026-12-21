@@ -55,6 +55,7 @@ function allChars() {
 
 function renderEditor() {
   const m = model(), chars = allChars();
+  $("pminstack").checked = !!m.minimize_stacked;
   $("pfocus").innerHTML = `<option value="">${esc(t("none"))}</option>` +
     chars.map(c => `<option ${c === m.focus ? "selected" : ""}>${esc(c)}</option>`).join("");
 
