@@ -21,7 +21,7 @@ const FEATURES = [
    text: translate({id: 'home.f.zones.d', message: 'Keep slots free for a browser, RIFT or your editor, or catch every new window in one place.'})},
   {icon: 'keyboard', title: translate({id: 'home.f.hotkeys.t', message: 'Global hotkeys'}),
    text: translate({id: 'home.f.hotkeys.d', message: 'Next/previous layout, cycle the active stack, one hotkey per stack – registered directly in KWin.'})},
-  {icon: 'preview', title: translate({id: 'home.f.previews.t', message: 'Live previews'}), badge: true,
+  {icon: 'preview', title: translate({id: 'home.f.previews.t', message: 'Live previews'}),
    text: translate({id: 'home.f.previews.d', message: 'Thumbnails like EVE-O Preview, rendered by KWin itself – no screen capture.'})},
   {icon: 'brush', title: translate({id: 'home.f.titlebars.t', message: 'Title bars & separators'}),
    text: translate({id: 'home.f.titlebars.d', message: 'Hide title bars for more game, thin separator lines only where two clients meet.'})},

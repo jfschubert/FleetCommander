@@ -21,7 +21,7 @@ EVE-O Preview). Tested with Plasma 6.8 / KWin 6.8 (Wayland).
 - **Window zones**: keep slots free for a browser, RIFT, an editor … – stack matching windows there or
   catch every newly opened window in one slot
 - **Global hotkeys** for switching layouts and cycling stacks, **lock** windows in place
-- **Live previews** *(experimental)* like EVE-O Preview, rendered by KWin (no screen capture; Windows: beta
+- **Live previews** like EVE-O Preview, rendered by KWin (no screen capture; Windows: beta
   with DWM thumbnails): always on top, tiles in the same order as the stack
 - Hidden **title bars** and **separator lines** between clients
 - **Web UI** with a drag & drop profile editor (English / German)

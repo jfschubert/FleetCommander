@@ -1,18 +1,10 @@
 ---
 sidebar_position: 13
 title: Previews
-sidebar_label: Previews (experimental)
+sidebar_label: Previews
 ---
 
 # Live previews
-
-:::warning Experimental / work in progress
-
-Previews work, but they are still being developed: behavior, options and the config format may change,
-and there may be rough edges. Feedback via
-[GitHub issues](https://github.com/jfschubert/FleetCommander/issues) is welcome.
-
-:::
 
 fcwm can show live images of your clients, like EVE-O Preview. They are rendered by KWin itself
 (`WindowThumbnail`) – no screen capture – and are only shown while `fcwm web` / `fcwm watch` runs.

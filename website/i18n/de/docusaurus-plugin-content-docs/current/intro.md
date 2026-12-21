@@ -20,7 +20,7 @@ Charakter in welchem Feld landet. Gesteuert wird per CLI, globalem Kurzbefehl od
 - **Auto-Platzierung**: ein Listener platziert Clients, sobald sie sich einloggen – gleichzeitige Logins werden gesammelt.
 - **Fensterzonen**: Felder für andere Programme frei halten (Browser, RIFT, Editor …), passende Fenster dort
   stapeln oder jedes neu geöffnete Fenster in einem Feld auffangen.
-- **Live-Vorschauen** *(experimentell)* wie EVE-O Preview, gerendert von KWin selbst (ohne Bildschirmaufnahme),
+- **Live-Vorschauen** wie EVE-O Preview, gerendert von KWin selbst (ohne Bildschirmaufnahme),
   immer im Vordergrund und in derselben Reihenfolge wie der Stapel. Unter Windows als Beta mit DWM-Miniaturansichten.
 - **Fixieren**, ausgeblendete **Titelleisten** und **Trennlinien** zwischen Clients.
 - **Web-UI** mit Drag-&-Drop-Profil-Editor, auf Deutsch und Englisch.
